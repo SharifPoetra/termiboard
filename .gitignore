@@ -36,3 +36,6 @@ apps/server/.env
 *.njsproj
 *.sln
 *.sw?
+
+# Claude Code
+.claude/
