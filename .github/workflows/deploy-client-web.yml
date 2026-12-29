@@ -7,11 +7,13 @@ on:
     paths:
       - 'apps/client-web/**'
       - 'packages/core/**'
+      - '.github/workflows/**'
   pull_request:
     types: [opened, synchronize, reopened]
     paths:
       - 'apps/client-web/**'
       - 'packages/core/**'
+      - '.github/workflows/**'
 
 permissions:
   contents: read

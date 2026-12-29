@@ -7,12 +7,14 @@ on:
     paths:
       - 'apps/server/**'
       - 'packages/core/**'
+      - '.github/workflows/**'
   pull_request:
     branches:
       - main
     paths:
       - 'apps/server/**'
       - 'packages/core/**'
+      - '.github/workflows/**'
 
 permissions:
   contents: read
