@@ -7,11 +7,13 @@ on:
     paths:
       - 'apps/client-web/**'
       - 'packages/core/**'
+      - '.github/workflows/**'
   pull_request:
     types: [opened, synchronize, reopened]
     paths:
       - 'apps/client-web/**'
       - 'packages/core/**'
+      - '.github/workflows/**'
 
 permissions:
   contents: read
@@ -32,7 +34,7 @@ jobs:
       - name: Setup Node.js Runtime
         uses: actions/setup-node@v7
         with:
-          node-version: 24
+          node-version: 26
           cache: 'npm'
           cache-dependency-path: './package-lock.json'
 
