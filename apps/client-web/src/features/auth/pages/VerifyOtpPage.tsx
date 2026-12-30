@@ -9,6 +9,9 @@ export const VerifyOtpPage: React.FC = () => {
   const navigate = useNavigate();
   const { verifyOtp, resendOtp, isLoading, error, clearError } = useAuthStore();
 
+  // Clear stale store error when leaving the page
+  useEffect(() => () => clearError(), [clearError]);
+
   // Email passed from registration via location state
   const email = (location.state as any)?.email;
   if (!email) {
@@ -33,7 +36,6 @@ export const VerifyOtpPage: React.FC = () => {
 
   const handleVerifySubmit = async (e: React.SyntheticEvent) => {
     e.preventDefault();
-    clearError();
     setValidationError(null);
     setResendSuccess(false);
 

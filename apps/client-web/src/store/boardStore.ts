@@ -136,6 +136,7 @@ export const useBoardStore = create<BoardState & BoardActions>((set) => ({
 
   // PATCH /api/boards/:id
   updateBoard: async (boardId, boardData) => {
+    set({ error: null });
     try {
       const response = await axiosInstance.patch(`/boards/${boardId}`, boardData);
       const updatedBoard = response.data.data.board;
@@ -152,6 +153,7 @@ export const useBoardStore = create<BoardState & BoardActions>((set) => ({
 
   // DELETE /api/boards/:id
   deleteBoard: async (boardId) => {
+    set({ error: null });
     try {
       await axiosInstance.delete(`/boards/${boardId}`);
       set((state) => ({
@@ -186,6 +188,7 @@ export const useBoardStore = create<BoardState & BoardActions>((set) => ({
 
   // DELETE /api/boards/kick
   kickMember: async (boardId, userId) => {
+    set({ error: null });
     try {
       await axiosInstance.delete('/boards/kick', { data: { boardId, userId } });
     } catch (err: any) {
@@ -210,6 +213,7 @@ export const useBoardStore = create<BoardState & BoardActions>((set) => ({
 
   // POST /api/columns
   createColumn: async (columnData) => {
+    set({ error: null });
     try {
       await axiosInstance.post('/columns', columnData);
     } catch (err: any) {
@@ -220,6 +224,7 @@ export const useBoardStore = create<BoardState & BoardActions>((set) => ({
 
   // PATCH /api/columns/:id
   updateColumn: async (columnId, columnData) => {
+    set({ error: null });
     try {
       await axiosInstance.patch(`/columns/${columnId}`, columnData);
     } catch (err: any) {
@@ -230,6 +235,7 @@ export const useBoardStore = create<BoardState & BoardActions>((set) => ({
 
   // DELETE /api/columns/:id
   deleteColumn: async (columnId) => {
+    set({ error: null });
     try {
       await axiosInstance.delete(`/columns/${columnId}`);
     } catch (err: any) {
@@ -253,6 +259,7 @@ export const useBoardStore = create<BoardState & BoardActions>((set) => ({
 
   // POST /api/cards
   createCard: async (cardData) => {
+    set({ error: null });
     try {
       await axiosInstance.post('/cards', cardData);
     } catch (err: any) {
@@ -263,6 +270,7 @@ export const useBoardStore = create<BoardState & BoardActions>((set) => ({
 
   // PATCH /api/cards/:id
   updateCard: async (cardId, cardData) => {
+    set({ error: null });
     try {
       await axiosInstance.patch(`/cards/${cardId}`, cardData);
     } catch (err: any) {
@@ -273,6 +281,7 @@ export const useBoardStore = create<BoardState & BoardActions>((set) => ({
 
   // DELETE /api/cards/:id
   deleteCard: async (cardId) => {
+    set({ error: null });
     try {
       await axiosInstance.delete(`/cards/${cardId}`);
     } catch (err: any) {
@@ -284,6 +293,7 @@ export const useBoardStore = create<BoardState & BoardActions>((set) => ({
   // Database synchronization provider to persist final ordering matrix
   // PATCH /api/cards/:id
   persistCardPosition: async (cardId, targetColumnId, prevRank, nextRank) => {
+    set({ error: null });
     try {
       await axiosInstance.patch(`/cards/${cardId}`, {
         columnId: targetColumnId,

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../../../store/authStore';
 import { Input } from '../../../components/ui/Input';
@@ -8,6 +8,9 @@ import { ArrowLeft, User, Terminal, ShieldAlert, Edit3 } from 'lucide-react';
 export const ProfilePage: React.FC = () => {
   const navigate = useNavigate();
   const { user, updateProfile, isLoading, error, clearError } = useAuthStore();
+
+  // Clear stale store error when leaving the page
+  useEffect(() => () => clearError(), [clearError]);
 
   const [username, setUsername] = useState(user?.username || '');
   const [email, setEmail] = useState(user?.email || '');
@@ -46,7 +49,6 @@ export const ProfilePage: React.FC = () => {
 
   const handleUpdateSubmit = async (e: React.SyntheticEvent) => {
     e.preventDefault();
-    clearError();
     setValidationError(null);
     setSuccessMessage(null);
 
