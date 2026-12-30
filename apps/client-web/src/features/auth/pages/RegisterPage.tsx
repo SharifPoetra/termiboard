@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../../../store/authStore';
 import { Input } from '../../../components/ui/Input';
@@ -9,6 +9,9 @@ import { LegalModal } from '../../../components/ui/LegalModal';
 export const RegisterPage: React.FC = () => {
   const navigate = useNavigate();
   const { register, isLoading, error, clearError } = useAuthStore();
+
+  // Clear stale store error when leaving the page
+  useEffect(() => () => clearError(), [clearError]);
 
   const [formData, setFormData] = useState({
     username: '',
@@ -51,7 +54,6 @@ export const RegisterPage: React.FC = () => {
 
   const handleSubmit = async (e: React.SyntheticEvent) => {
     e.preventDefault();
-    clearError();
     if (!validateForm()) return;
 
     try {
@@ -166,7 +168,6 @@ export const RegisterPage: React.FC = () => {
             <button
               type="button"
               onClick={() => {
-                clearError();
                 navigate('/login');
               }}
               className="text-emerald-400 hover:underline bg-transparent border-none p-0 cursor-pointer font-mono"
@@ -180,7 +181,6 @@ export const RegisterPage: React.FC = () => {
             <button
               type="button"
               onClick={() => {
-                clearError();
                 navigate('/');
               }}
               className="text-[10px] text-slate-600 hover:text-slate-400 tracking-widest uppercase transition-colors bg-transparent border-none cursor-pointer font-mono"

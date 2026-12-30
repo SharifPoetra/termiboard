@@ -15,6 +15,9 @@ export const DashboardPage: React.FC = () => {
   const navigate = useNavigate();
   const { user, logout } = useAuthStore();
   const { boards, fetchBoards, createBoard, updateBoard, deleteBoard, isLoading, error, clearError } = useBoardStore();
+
+  // Clear stale store error when leaving the page
+  useEffect(() => () => clearError(), [clearError]);
   const { invitations, addInvitation, acceptInvitation, rejectInvitation, fetchPendingInvitations } =
     useNotificationStore();
 
@@ -74,7 +77,6 @@ export const DashboardPage: React.FC = () => {
   const handleCreateBoard = async (e: React.SyntheticEvent) => {
     e.preventDefault();
     setFormError('');
-    clearError();
 
     if (!newBoardName.trim()) {
       setFormError('Board identity name cannot be empty');

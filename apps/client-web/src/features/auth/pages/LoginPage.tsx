@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../../../store/authStore';
 import { Input } from '../../../components/ui/Input';
@@ -8,6 +8,9 @@ import { Terminal, ShieldAlert } from 'lucide-react';
 export const LoginPage: React.FC = () => {
   const navigate = useNavigate();
   const { login, isLoading, error, clearError } = useAuthStore();
+
+  // Clear stale store error when leaving the page
+  useEffect(() => () => clearError(), [clearError]);
 
   const [formData, setFormData] = useState({
     email: '',
@@ -34,7 +37,6 @@ export const LoginPage: React.FC = () => {
 
   const handleSubmit = async (e: React.SyntheticEvent) => {
     e.preventDefault();
-    clearError();
     if (!validateForm()) return;
 
     try {
@@ -101,7 +103,6 @@ export const LoginPage: React.FC = () => {
             <button
               type="button"
               onClick={() => {
-                clearError();
                 navigate('/register');
               }}
               className="text-emerald-400 hover:underline bg-transparent border-none p-0 cursor-pointer font-mono"
@@ -115,7 +116,6 @@ export const LoginPage: React.FC = () => {
             <button
               type="button"
               onClick={() => {
-                clearError();
                 navigate('/');
               }}
               className="text-[10px] text-slate-600 hover:text-slate-400 tracking-widest uppercase transition-colors bg-transparent border-none cursor-pointer font-mono"
