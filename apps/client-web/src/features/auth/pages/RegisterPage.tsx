@@ -66,27 +66,25 @@ export const RegisterPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 font-mono flex items-center justify-center p-4">
-      <div className="bg-slate-900 border border-slate-800 rounded-md w-full max-w-md shadow-2xl overflow-hidden">
-        {/* Terminal Header */}
-        <div className="bg-slate-950 px-4 py-2 border-b border-slate-800 flex items-center gap-2">
-          <Terminal size={16} className="text-emerald-400" />
-          <span className="text-xs font-bold text-slate-400 tracking-wider">USER_REGISTRATION.SYS</span>
+    <div className="min-h-screen bg-canvas text-ink font-sans flex items-center justify-center p-4 selection:bg-brand-100 selection:text-brand-900">
+      <div className="w-full max-w-md rounded-xl border border-line bg-surface p-6 md:p-8 shadow-pop">
+        {/* Product mark */}
+        <div className="mb-6 flex items-center gap-2.5">
+          <Terminal size={20} className="text-brand-600" />
+          <span className="text-sm font-semibold text-ink">TermiBoard</span>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6">
-          <h2 className="text-lg font-bold text-emerald-400 mb-2 tracking-wide">CREATE ACCOUNT</h2>
-          <p className="text-xs text-slate-500 mb-6 leading-relaxed">
-            Fill out the form below to create your collaborative workspace profile on TermiBoard.
+        <form onSubmit={handleSubmit}>
+          <h1 className="text-xl font-semibold tracking-tight text-ink">Create your account</h1>
+          <p className="mt-1.5 mb-6 text-sm text-ink-muted">
+            Set up your collaborative workspace on TermiBoard.
           </p>
 
           {/* Server error */}
           {error && (
-            <div className="bg-red-950/30 border border-red-500/30 rounded p-3 mb-5 flex gap-2.5 items-start">
-              <ShieldAlert className="text-red-400 shrink-0" size={18} />
-              <div className="text-xs text-red-300 font-mono leading-tight">
-                <span className="font-bold uppercase">[Error]:</span> {error}
-              </div>
+            <div className="mb-5 flex items-start gap-2.5 rounded-lg border border-danger-line bg-danger-soft p-3 text-sm text-danger">
+              <ShieldAlert className="mt-0.5 shrink-0" size={16} />
+              <span>{error}</span>
             </div>
           )}
 
@@ -101,7 +99,7 @@ export const RegisterPage: React.FC = () => {
           />
 
           <Input
-            label="Email Address"
+            label="Email address"
             name="email"
             type="email"
             placeholder="user@termiboard.com"
@@ -124,7 +122,7 @@ export const RegisterPage: React.FC = () => {
 
           {/* Legal agreement */}
           <div className="mb-5 mt-4">
-            <label className="flex items-start gap-3 text-slate-400 cursor-pointer select-none">
+            <label className="flex cursor-pointer items-start gap-3">
               <input
                 type="checkbox"
                 checked={agreedToTerms}
@@ -133,59 +131,57 @@ export const RegisterPage: React.FC = () => {
                   if (fieldErrors.terms) setFieldErrors({ ...fieldErrors, terms: '' });
                 }}
                 disabled={isLoading}
-                className="mt-0.5 accent-emerald-500 cursor-pointer w-3.5 h-3.5 border-slate-800 bg-slate-950 rounded"
+                className="mt-0.5 h-4 w-4 cursor-pointer rounded accent-brand-600"
               />
-              <span className="text-[11px] leading-tight text-slate-400">
+              <span className="text-sm leading-snug text-ink-muted">
                 I accept the{' '}
                 <button
                   type="button"
                   onClick={() => openLegalModal('terms')}
-                  className="text-cyan-400 hover:underline bg-transparent border-none p-0 cursor-pointer inline font-mono"
+                  className="inline cursor-pointer border-none bg-transparent p-0 font-medium text-brand-600 hover:text-brand-700 hover:underline focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/25 rounded"
                 >
                   Terms of Use
                 </button>{' '}
-                and activate the{' '}
+                and the{' '}
                 <button
                   type="button"
                   onClick={() => openLegalModal('privacy')}
-                  className="text-emerald-400 hover:underline bg-transparent border-none p-0 cursor-pointer inline font-mono"
+                  className="inline cursor-pointer border-none bg-transparent p-0 font-medium text-brand-600 hover:text-brand-700 hover:underline focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/25 rounded"
                 >
                   Privacy Policy
                 </button>
               </span>
             </label>
-            {fieldErrors.terms && (
-              <p className="text-[10px] text-red-400 mt-1.5 font-bold uppercase">&gt;_ {fieldErrors.terms}</p>
-            )}
+            {fieldErrors.terms && <p className="mt-1.5 text-xs text-danger">{fieldErrors.terms}</p>}
           </div>
 
           <Button type="submit" isLoading={isLoading} disabled={!agreedToTerms || isLoading} className="mt-2">
-            Register Account
+            Create account
           </Button>
 
-          <p className="text-xs text-center text-slate-500 mt-6">
+          <p className="mt-6 text-center text-sm text-ink-muted">
             Already have an account?{' '}
             <button
               type="button"
               onClick={() => {
                 navigate('/login');
               }}
-              className="text-emerald-400 hover:underline bg-transparent border-none p-0 cursor-pointer font-mono"
+              className="cursor-pointer border-none bg-transparent p-0 font-medium text-brand-600 hover:text-brand-700 hover:underline focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/25 rounded"
             >
-              Sign In
+              Sign in
             </button>
           </p>
 
           {/* Back to home */}
-          <div className="border-t border-slate-800/60 pt-4 mt-5 text-center">
+          <div className="mt-5 border-t border-line pt-4 text-center">
             <button
               type="button"
               onClick={() => {
                 navigate('/');
               }}
-              className="text-[10px] text-slate-600 hover:text-slate-400 tracking-widest uppercase transition-colors bg-transparent border-none cursor-pointer font-mono"
+              className="cursor-pointer border-none bg-transparent text-xs text-ink-subtle transition-colors hover:text-ink-muted focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/25 rounded"
             >
-              &lt; [ BACK TO HOME ]
+              Back to home
             </button>
           </div>
         </form>

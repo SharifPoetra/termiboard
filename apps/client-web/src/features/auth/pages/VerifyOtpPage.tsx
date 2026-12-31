@@ -40,7 +40,7 @@ export const VerifyOtpPage: React.FC = () => {
     setResendSuccess(false);
 
     if (otp.trim().length !== 6) {
-      setValidationError('OTP protocol requires exactly 6 characters');
+      setValidationError('Please enter the 6-digit code');
       return;
     }
 
@@ -68,81 +68,77 @@ export const VerifyOtpPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 font-mono flex flex-col items-center justify-center p-4 selection:bg-emerald-500/30">
-      <div className="bg-slate-900 border border-slate-800 w-full max-w-md rounded-lg p-6 shadow-2xl space-y-4 animate-in fade-in zoom-in-95 duration-150">
-        <div className="flex items-center gap-2 border-b border-slate-800 pb-3">
-          <KeyRound className="text-amber-400 shrink-0" size={18} />
-          <h2 className="text-xs font-bold uppercase tracking-widest text-slate-300">SECURITY IDENTITY VERIFICATION</h2>
+    <div className="min-h-screen bg-canvas text-ink font-sans flex flex-col items-center justify-center p-4 selection:bg-brand-100 selection:text-brand-900">
+      <div className="w-full max-w-md rounded-xl border border-line bg-surface p-6 md:p-8 shadow-pop space-y-5 animate-ui-enter">
+        <div className="flex items-center gap-2.5 border-b border-line pb-4">
+          <KeyRound className="shrink-0 text-brand-600" size={18} />
+          <h1 className="text-base font-semibold tracking-tight text-ink">Verify your email</h1>
         </div>
 
-        <div className="bg-slate-950 p-3 border border-slate-800 rounded text-[11px] text-slate-400 leading-relaxed space-y-1">
-          <p>&gt; Secure token OTP has been successfully sent to:</p>
-          <p className="text-emerald-400 font-bold break-all">&gt; {email}</p>
-          <p className="text-slate-500 text-[10px]">
-            &gt; Input the 6-digit dynamic key below to unlock your account space.
-          </p>
+        <div className="space-y-1 rounded-lg bg-surface-muted p-3.5 text-sm leading-relaxed text-ink-muted">
+          <p>We sent a 6-digit code to</p>
+          <p className="font-mono font-medium text-ink break-all">{email}</p>
         </div>
 
         <form onSubmit={handleVerifySubmit} className="space-y-4">
-          <div className="space-y-1.5">
+          <div>
+            <label htmlFor="otp-input" className="sr-only">
+              Verification code
+            </label>
             <input
+              id="otp-input"
               type="text"
               maxLength={6}
               placeholder="000000"
               value={otp}
               onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
-              className="w-full text-center tracking-[0.5em] text-2xl font-bold text-emerald-400 bg-slate-950 border border-slate-800 rounded py-3 focus:outline-none focus:border-emerald-500/50 placeholder:tracking-normal placeholder:text-sm placeholder:text-slate-700 transition-colors"
+              className="w-full rounded-lg border border-line bg-surface py-3 text-center text-lg font-mono tracking-[0.4em] text-ink outline-none transition-shadow placeholder:font-sans placeholder:tracking-normal placeholder:text-ink-faint focus-visible:border-brand-500 focus-visible:ring-4 focus-visible:ring-brand-500/20 disabled:cursor-not-allowed disabled:opacity-50"
               disabled={isLoading}
             />
           </div>
 
           {/* Error display */}
           {(error || validationError) && (
-            <div className="bg-red-950/30 border border-red-500/20 rounded p-2.5 text-[11px] text-red-400">
-              <ShieldAlert size={12} className="inline mr-1.5 -mt-0.5 text-red-500" />
-              <span>[ACCESS_DENIED]: {validationError || error}</span>
+            <div className="flex items-start gap-2.5 rounded-lg border border-danger-line bg-danger-soft p-3 text-sm text-danger">
+              <ShieldAlert size={16} className="mt-0.5 shrink-0" />
+              <span>{validationError || error}</span>
             </div>
           )}
 
           {/* Resend success message */}
           {resendSuccess && !error && (
-            <div className="bg-emerald-950/20 border border-emerald-500/20 rounded p-2.5 text-[11px] text-emerald-400">
-              <span>[SYSTEM]: New dynamic OTP packet sent successfully.</span>
+            <div className="rounded-lg border border-success-line bg-success-soft p-3 text-sm text-success">
+              A new code has been sent.
             </div>
           )}
 
-          <div className="flex flex-col gap-2 pt-2">
-            <Button
-              type="submit"
-              variant="primary"
-              isLoading={isLoading}
-              className="w-full text-xs py-2.5 font-bold uppercase tracking-wider flex items-center justify-center"
-            >
-              Verify OTP
+          <div className="flex flex-col gap-3 pt-1">
+            <Button type="submit" variant="primary" isLoading={isLoading}>
+              Verify code
             </Button>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-3">
               <button
                 type="button"
                 onClick={() => navigate('/register')}
                 disabled={isLoading}
-                className="flex-1 bg-transparent border border-slate-800 hover:border-slate-700 text-slate-500 hover:text-slate-400 py-2 rounded text-[10px] uppercase font-bold cursor-pointer transition-colors flex items-center justify-center gap-1"
+                className="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg border border-line bg-surface py-2.5 text-sm font-medium text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/25 disabled:cursor-not-allowed disabled:opacity-50"
               >
-                <ArrowLeft size={10} /> [ Abort ]
+                <ArrowLeft size={14} /> Back
               </button>
 
               <button
                 type="button"
                 onClick={handleResendClick}
                 disabled={cooldown > 0 || isLoading}
-                className={`flex-1 bg-transparent border py-2 rounded text-[10px] uppercase font-bold transition-colors flex items-center justify-center gap-1 ${
+                className={`flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg border py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/25 ${
                   cooldown > 0
-                    ? 'border-slate-900 text-slate-600 cursor-not-allowed'
-                    : 'border-slate-800 hover:border-slate-700 text-amber-500/80 hover:text-amber-400 cursor-pointer'
+                    ? 'cursor-not-allowed border-line bg-surface text-ink-faint'
+                    : 'border-line bg-surface text-brand-600 hover:bg-brand-50 hover:text-brand-700'
                 }`}
               >
-                <RefreshCw size={10} className={isLoading ? 'animate-spin' : ''} />
-                {cooldown > 0 ? `Resend (${cooldown}s)` : 'Resend OTP'}
+                <RefreshCw size={14} className={isLoading ? 'animate-spin' : ''} />
+                {cooldown > 0 ? `Resend (${cooldown}s)` : 'Resend code'}
               </button>
             </div>
           </div>

@@ -1,5 +1,7 @@
 import React from 'react';
-import { X, ShieldCheck, FileText } from 'lucide-react';
+import { ShieldCheck, FileText } from 'lucide-react';
+import { Modal } from './Modal';
+import { modalButton } from './modalStyles';
 
 interface LegalModalProps {
   isOpen: boolean;
@@ -7,99 +9,92 @@ interface LegalModalProps {
   type: 'privacy' | 'terms';
 }
 
-export const LegalModal: React.FC<LegalModalProps> = ({ isOpen, onClose, type }) => {
-  if (!isOpen) return null;
+const HEADING = 'text-sm font-semibold text-ink';
+const BODY = 'text-sm leading-relaxed text-ink-muted';
 
+export const LegalModal: React.FC<LegalModalProps> = ({ isOpen, onClose, type }) => {
   const isPrivacy = type === 'privacy';
 
   return (
-    <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 font-mono">
-      <div className="bg-slate-900 border border-slate-800 rounded-md w-full max-w-lg max-h-[80vh] flex flex-col shadow-2xl animate-in zoom-in-95 duration-150">
-        {/* MODAL HEADER */}
-        <div className="bg-slate-950 px-4 py-3 border-b border-slate-800 flex items-center justify-between">
-          <div className="flex items-center gap-2 text-xs font-bold tracking-wider">
-            {isPrivacy ? (
-              <>
-                <ShieldCheck size={14} className="text-emerald-400" />
-                <span className="text-emerald-400">PRIVACY_POLICY.txt</span>
-              </>
-            ) : (
-              <>
-                <FileText size={14} className="text-cyan-400" />
-                <span className="text-cyan-400">TERMS_OF_USE.txt</span>
-              </>
-            )}
-          </div>
-          <button
-            onClick={onClose}
-            className="text-slate-500 hover:text-slate-300 transition-colors bg-transparent border-none cursor-pointer p-0.5"
-          >
-            <X size={16} />
-          </button>
-        </div>
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title={isPrivacy ? 'Privacy Policy' : 'Terms of Use'}
+      size="max-w-lg"
+      icon={
+        isPrivacy ? (
+          <ShieldCheck size={18} className="text-brand-600 shrink-0" />
+        ) : (
+          <FileText size={18} className="text-brand-600 shrink-0" />
+        )
+      }
+      footer={
+        <button type="button" onClick={onClose} className={modalButton.primary}>
+          Got it
+        </button>
+      }
+    >
+      <div className="space-y-4">
+        <p className="text-xs text-ink-subtle border-b border-line pb-2">
+          Last updated {new Date().getFullYear()}
+        </p>
 
-        {/* MODAL BODY (SCROLLABLE CONTENT) */}
-        <div className="p-5 overflow-y-auto text-xs text-slate-400 space-y-4 leading-relaxed selection:bg-emerald-500/20">
-          <p className="text-[10px] text-slate-500 uppercase border-b border-slate-800/60 pb-1">
-            // LAST_MODIFIED: {new Date().getFullYear()}/06/18 // STATUS: COMPLIANT
-          </p>
-
-          {isPrivacy ? (
-            /* PRIVACY POLICY CONTENT */
-            <>
-              <h3 className="text-slate-200 font-bold uppercase text-xs">&gt; 01. Information We Collect</h3>
-              <p>
-                TermiBoard collects basic profile parameters (username, email address, and encrypted passwords) solely
-                to create personal user workspaces and maintain secure session authorization.
+        {isPrivacy ? (
+          /* PRIVACY POLICY CONTENT */
+          <>
+            <section className="space-y-1.5">
+              <h3 className={HEADING}>1. Information we collect</h3>
+              <p className={BODY}>
+                TermiBoard collects basic profile details (username, email address, and encrypted passwords) solely to
+                create personal user workspaces and maintain secure session authorization.
               </p>
+            </section>
 
-              <h3 className="text-slate-200 font-bold uppercase text-xs">&gt; 02. Data Synchronization</h3>
-              <p>
-                When interacting with our real-time board system, changes are instantly synchronized across members of
-                the same board. Your board data is securely isolated and never sold or shared with third-party
-                advertising arrays.
+            <section className="space-y-1.5">
+              <h3 className={HEADING}>2. Data synchronization</h3>
+              <p className={BODY}>
+                When you interact with a real-time board, changes are synchronized instantly across its members. Your
+                board data stays isolated and is never sold or shared with third parties.
               </p>
+            </section>
 
-              <h3 className="text-slate-200 font-bold uppercase text-xs">&gt; 03. Storage & Security</h3>
-              <p>
-                Local storage and session cookies are utilized strictly to ensure you stay signed in. Logging out of the
-                terminal will clear all authentication state tokens permanently.
+            <section className="space-y-1.5">
+              <h3 className={HEADING}>3. Storage &amp; security</h3>
+              <p className={BODY}>
+                Local storage and session cookies are used strictly to keep you signed in. Logging out clears all
+                authentication state.
               </p>
-            </>
-          ) : (
-            /* TERMS OF USE CONTENT */
-            <>
-              <h3 className="text-slate-200 font-bold uppercase text-xs">&gt; 01. User Account Responsibility</h3>
-              <p>
-                By creating an account on TermiBoard, you assume full responsibility for maintaining the security of
-                your login parameters. Access is personal and non-transferable.
+            </section>
+          </>
+        ) : (
+          /* TERMS OF USE CONTENT */
+          <>
+            <section className="space-y-1.5">
+              <h3 className={HEADING}>1. Account responsibility</h3>
+              <p className={BODY}>
+                By creating a TermiBoard account you are responsible for keeping your login credentials secure. Access
+                is personal and non-transferable.
               </p>
+            </section>
 
-              <h3 className="text-slate-200 font-bold uppercase text-xs">&gt; 02. Acceptable Platform Use</h3>
-              <p>
-                Users are strictly prohibited from exploiting real-time communication systems, attempting unauthorized
-                API injections, or overloading dashboard synchronization resources with automated spam bots.
+            <section className="space-y-1.5">
+              <h3 className={HEADING}>2. Acceptable use</h3>
+              <p className={BODY}>
+                You may not abuse the real-time communication systems, attempt unauthorized API access, or overload
+                board synchronization with automated traffic.
               </p>
+            </section>
 
-              <h3 className="text-slate-200 font-bold uppercase text-xs">&gt; 03. Limitation of Liability</h3>
-              <p>
-                TermiBoard is provided on an "as-is" architecture framework. We are not liable for unexpected connection
-                dropouts, upstream hosting errors, or unpreventable data desynchronization.
+            <section className="space-y-1.5">
+              <h3 className={HEADING}>3. Limitation of liability</h3>
+              <p className={BODY}>
+                TermiBoard is provided "as-is". We are not liable for connection dropouts, hosting errors, or
+                unavoidable data desynchronization.
               </p>
-            </>
-          )}
-        </div>
-
-        {/* MODAL FOOTER */}
-        <div className="bg-slate-950/40 px-4 py-3 border-t border-slate-800 flex justify-end">
-          <button
-            onClick={onClose}
-            className="bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-bold px-4 py-1.5 rounded transition-colors uppercase cursor-pointer"
-          >
-            Acknowledge [ESC]
-          </button>
-        </div>
+            </section>
+          </>
+        )}
       </div>
-    </div>
+    </Modal>
   );
 };

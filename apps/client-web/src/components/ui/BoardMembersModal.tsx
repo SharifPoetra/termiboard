@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import { useBoardStore } from '../../store/boardStore';
 import { useAuthStore } from '../../store/authStore';
 import { ConfirmModal } from './ConfirmModal';
-import { X, Shield, User, UserPlus, Loader2, XCircle } from 'lucide-react';
+import { Modal } from './Modal';
+import { Shield, User, UserPlus, Loader2, XCircle } from 'lucide-react';
 import { BoardMemberList } from '@termiboard/core';
 
 interface BoardMembersModalProps {
@@ -46,59 +47,45 @@ export const BoardMembersModal: React.FC<BoardMembersModalProps> = ({ isOpen, on
     }
   };
 
-  if (!isOpen) return null;
-
   const isAdminOrOwner = currentUserRole === 'admin' || currentUserRole === 'owner';
   const currentUserId = user?.id;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
-      <div className="bg-slate-900 border border-slate-800 rounded-lg w-full max-w-md shadow-2xl animate-in fade-in zoom-in-95 duration-150">
-        {/* Header */}
-        <div className="flex items-center justify-between p-4 border-b border-slate-800">
-          <div className="flex items-center gap-2">
-            <Shield className="text-emerald-400" size={16} />
-            <h2 className="text-xs font-bold uppercase tracking-widest text-slate-300">
-              Board Members ({boardMembers.length})
-            </h2>
-          </div>
-          <button
-            onClick={onClose}
-            className="text-slate-500 hover:text-slate-300 bg-transparent border-none cursor-pointer"
-          >
-            <X size={16} />
-          </button>
-        </div>
-
-        {/* Content */}
-        <div className="p-4 max-h-96 overflow-y-auto space-y-2">
+    <>
+      <Modal
+        isOpen={isOpen}
+        onClose={onClose}
+        title={`Board members (${boardMembers.length})`}
+        icon={<Shield size={18} className="text-brand-600 shrink-0" />}
+      >
+        <div className="space-y-2">
           {isLoading ? (
             <div className="flex justify-center py-4">
-              <Loader2 className="text-emerald-400 animate-spin" size={18} />
+              <Loader2 className="text-brand-600 animate-spin" size={18} />
             </div>
           ) : (
             boardMembers.map((member: BoardMemberList) => (
               <div
                 key={member.id}
-                className="flex items-center justify-between bg-slate-950 border border-slate-800 rounded p-2.5 text-xs"
+                className="flex items-center justify-between gap-3 rounded-lg border border-line bg-surface-muted p-2.5"
               >
-                <div className="flex items-center gap-2 min-w-0">
-                  <div className="w-7 h-7 rounded-full bg-slate-800 flex items-center justify-center shrink-0">
-                    <User size={12} className="text-slate-400" />
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-surface border border-line">
+                    <User size={14} className="text-ink-subtle" />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-slate-200 font-semibold truncate">{member.username}</p>
-                    <p className="text-[10px] text-slate-500 truncate">{member.email}</p>
+                    <p className="truncate text-sm font-medium text-ink">{member.username}</p>
+                    <p className="truncate text-xs text-ink-subtle">{member.email}</p>
                   </div>
                 </div>
-                <div className="flex items-center gap-2 shrink-0">
+                <div className="flex shrink-0 items-center gap-2">
                   {member.status === 'pending' ? (
-                    <span className="text-[10px] text-amber-400 bg-amber-950/30 border border-amber-500/20 px-1.5 py-0.5 rounded uppercase">
+                    <span className="rounded-md border border-warning-line bg-warning-soft px-2 py-0.5 text-xs font-medium text-warning">
                       Pending
                     </span>
                   ) : (
-                    <span className="text-[10px] text-emerald-400 bg-emerald-950/30 border border-emerald-500/20 px-1.5 py-0.5 rounded uppercase flex items-center gap-1">
-                      <UserPlus size={10} /> {member.role}
+                    <span className="flex items-center gap-1 rounded-md border border-brand-200 bg-brand-50 px-2 py-0.5 text-xs font-medium text-brand-700">
+                      <UserPlus size={12} /> {member.role}
                     </span>
                   )}
 
@@ -107,10 +94,10 @@ export const BoardMembersModal: React.FC<BoardMembersModalProps> = ({ isOpen, on
                     <button
                       onClick={() => setKickTarget(member)}
                       disabled={kickingId === member.id}
-                      className="text-slate-500 hover:text-red-400 disabled:opacity-50 disabled:cursor-not-allowed p-1 bg-transparent border-none cursor-pointer transition-colors"
+                      className="rounded-md p-1 text-ink-subtle transition-colors hover:bg-danger-soft hover:text-danger disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/25"
                       title="Kick member"
                     >
-                      {kickingId === member.id ? <Loader2 size={12} className="animate-spin" /> : <XCircle size={14} />}
+                      {kickingId === member.id ? <Loader2 size={14} className="animate-spin" /> : <XCircle size={15} />}
                     </button>
                   )}
                 </div>
@@ -118,7 +105,7 @@ export const BoardMembersModal: React.FC<BoardMembersModalProps> = ({ isOpen, on
             ))
           )}
         </div>
-      </div>
+      </Modal>
 
       {/* Kick confirmation dialog */}
       <ConfirmModal
@@ -128,6 +115,6 @@ export const BoardMembersModal: React.FC<BoardMembersModalProps> = ({ isOpen, on
         onConfirm={handleConfirmKick}
         onCancel={() => setKickTarget(null)}
       />
-    </div>
+    </>
   );
 };

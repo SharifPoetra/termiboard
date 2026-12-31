@@ -28,8 +28,8 @@ export const LoginPage: React.FC = () => {
 
   const validateForm = () => {
     const errors: Record<string, string> = {};
-    if (!formData.email.trim()) errors.email = 'Email parameters are missing';
-    if (!formData.password) errors.password = 'Password verification is required';
+    if (!formData.email.trim()) errors.email = 'Email is required';
+    if (!formData.password) errors.password = 'Password is required';
 
     setFieldErrors(errors);
     return Object.keys(errors).length === 0;
@@ -48,32 +48,30 @@ export const LoginPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 font-mono flex items-center justify-center p-4">
-      <div className="bg-slate-900 border border-slate-800 rounded-md w-full max-w-md shadow-2xl overflow-hidden">
-        {/* Terminal Header */}
-        <div className="bg-slate-950 px-4 py-2 border-b border-slate-800 flex items-center gap-2">
-          <Terminal size={16} className="text-emerald-400" />
-          <span className="text-xs font-bold text-slate-400 tracking-wider">USER_LOGIN.SYS</span>
+    <div className="min-h-screen bg-canvas text-ink font-sans flex items-center justify-center p-4 selection:bg-brand-100 selection:text-brand-900">
+      <div className="w-full max-w-md rounded-xl border border-line bg-surface p-6 md:p-8 shadow-pop">
+        {/* Product mark */}
+        <div className="mb-6 flex items-center gap-2.5">
+          <Terminal size={20} className="text-brand-600" />
+          <span className="text-sm font-semibold text-ink">TermiBoard</span>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6">
-          <h2 className="text-lg font-bold text-emerald-400 mb-2 tracking-wide">SYSTEM ACCESS</h2>
-          <p className="text-xs text-slate-500 mb-6 leading-relaxed">
-            Please enter your account email and security password to access your dashboard.
+        <form onSubmit={handleSubmit}>
+          <h1 className="text-xl font-semibold tracking-tight text-ink">Welcome back</h1>
+          <p className="mt-1.5 mb-6 text-sm text-ink-muted">
+            Enter your email and password to access your dashboard.
           </p>
 
           {/* Server error */}
           {error && (
-            <div className="bg-red-950/30 border border-red-500/30 rounded p-3 mb-5 flex gap-2.5 items-start">
-              <ShieldAlert className="text-red-400 shrink-0" size={18} />
-              <div className="text-xs text-red-300 font-mono leading-tight">
-                <span className="font-bold uppercase">[Login Failed]:</span> {error}
-              </div>
+            <div className="mb-5 flex items-start gap-2.5 rounded-lg border border-danger-line bg-danger-soft p-3 text-sm text-danger">
+              <ShieldAlert className="mt-0.5 shrink-0" size={16} />
+              <span>{error}</span>
             </div>
           )}
 
           <Input
-            label="Email Address"
+            label="Email address"
             name="email"
             type="email"
             placeholder="user@termiboard.com"
@@ -95,32 +93,32 @@ export const LoginPage: React.FC = () => {
           />
 
           <Button type="submit" isLoading={isLoading} className="mt-2">
-            Sign In to Dashboard
+            Sign in
           </Button>
 
-          <p className="text-xs text-center text-slate-500 mt-6">
-            New user to the terminal?{' '}
+          <p className="mt-6 text-center text-sm text-ink-muted">
+            New to TermiBoard?{' '}
             <button
               type="button"
               onClick={() => {
                 navigate('/register');
               }}
-              className="text-emerald-400 hover:underline bg-transparent border-none p-0 cursor-pointer font-mono"
+              className="cursor-pointer border-none bg-transparent p-0 font-medium text-brand-600 hover:text-brand-700 hover:underline focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/25 rounded"
             >
-              Create An Account
+              Create an account
             </button>
           </p>
 
           {/* Back to home */}
-          <div className="border-t border-slate-800/60 pt-4 mt-5 text-center">
+          <div className="mt-5 border-t border-line pt-4 text-center">
             <button
               type="button"
               onClick={() => {
                 navigate('/');
               }}
-              className="text-[10px] text-slate-600 hover:text-slate-400 tracking-widest uppercase transition-colors bg-transparent border-none cursor-pointer font-mono"
+              className="cursor-pointer border-none bg-transparent text-xs text-ink-subtle transition-colors hover:text-ink-muted focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/25 rounded"
             >
-              &lt; [ BACK TO HOME ]
+              Back to home
             </button>
           </div>
         </form>
