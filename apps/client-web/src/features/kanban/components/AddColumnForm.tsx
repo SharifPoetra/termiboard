@@ -22,40 +22,43 @@ export const AddColumnForm: React.FC<AddColumnFormProps> = ({
     return (
       <button
         onClick={onStartAdding}
-        className="w-full py-4 rounded border border-dashed border-slate-800 hover:border-emerald-500/20 bg-slate-900/20 hover:bg-slate-900/60 text-xs text-slate-500 hover:text-emerald-400 flex items-center justify-center gap-2 cursor-pointer transition-all duration-200 uppercase tracking-wider"
+        className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed border-line-strong py-2.5 text-xs font-medium text-ink-muted transition-colors hover:border-brand-300 hover:bg-surface hover:text-ink focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/25"
       >
-        <LayoutGrid size={14} /> [ Add Column ]
+        <LayoutGrid size={14} /> Add column
       </button>
     );
   }
 
   return (
-    <form onSubmit={onSubmit} className="bg-slate-900 border border-emerald-500/20 p-4 rounded space-y-3 shadow-lg">
+    <form onSubmit={onSubmit} className="space-y-3 rounded-xl border border-brand-200 bg-surface p-3 shadow-card">
       <div>
-        <label className="block text-[10px] text-slate-500 uppercase tracking-widest mb-1 font-bold">Column Name</label>
+        <label htmlFor="add-column-name" className="mb-1.5 block text-xs font-medium text-ink-muted">
+          Column name
+        </label>
         <input
+          id="add-column-name"
           type="text"
           placeholder="e.g., In Progress"
           value={columnName}
           onChange={(e) => onColumnNameChange(e.target.value)}
-          className="w-full bg-slate-950 border border-slate-800 rounded px-2 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-emerald-500 transition-colors"
+          className="w-full rounded-lg border border-line bg-surface px-2.5 py-2 text-sm text-ink outline-none transition-shadow placeholder:text-ink-faint focus-visible:border-brand-500 focus-visible:ring-4 focus-visible:ring-brand-500/20"
           autoFocus
         />
       </div>
-      <div className="flex items-center gap-2 justify-end text-[11px]">
+      <div className="flex items-center justify-end gap-2">
         <button
           type="button"
           onClick={onCancel}
-          className="text-slate-500 hover:text-slate-400 bg-transparent border-none cursor-pointer px-2 py-1 uppercase"
+          className="cursor-pointer rounded-md border-none bg-transparent px-2.5 py-1.5 text-xs font-medium text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/25"
         >
           Cancel
         </button>
         <button
           type="submit"
-          className="bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-bold px-3 py-1 rounded cursor-pointer transition-colors uppercase flex items-center gap-1"
+          className="flex cursor-pointer items-center gap-1.5 rounded-lg bg-brand-600 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/25 disabled:cursor-not-allowed disabled:opacity-50"
           disabled={!columnName.trim()}
         >
-          <Plus size={12} /> Add
+          <Plus size={13} /> Add
         </button>
       </div>
     </form>
