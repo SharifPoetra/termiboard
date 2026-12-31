@@ -1,15 +1,117 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
-html, body {
-  background-color: #020617;
-  color: #f1f5f9;
+@theme {
+  /* Font */
+  --font-sans:
+    'Inter Variable', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono:
+    'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Canvas & surface */
+  --color-canvas: #f7f7f5;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f1f1ef;
+  --color-surface-inset: #fafaf9;
+
+  /* Text */
+  --color-ink: #18181b;
+  --color-ink-muted: #52525b;
+  --color-ink-subtle: #71717a;
+  --color-ink-faint: #a1a1aa;
+
+  /* Border */
+  --color-line: #e4e4e7;
+  --color-line-strong: #d4d4d8;
+
+  /* Brand (indigo) */
+  --color-brand-50: #eef2ff;
+  --color-brand-100: #e0e7ff;
+  --color-brand-200: #c7d2fe;
+  --color-brand-300: #a5b4fc;
+  --color-brand-500: #6366f1;
+  --color-brand-600: #4f46e5;
+  --color-brand-700: #4338ca;
+  --color-brand-900: #312e81;
+
+  /* Semantic */
+  --color-success: #16a34a;
+  --color-success-soft: #f0fdf4;
+  --color-success-line: #bbf7d0;
+  --color-warning: #d97706;
+  --color-warning-soft: #fffbeb;
+  --color-warning-line: #fde68a;
+  --color-danger: #dc2626;
+  --color-danger-soft: #fef2f2;
+  --color-danger-line: #fecaca;
+
+  /* Shadow */
+  --shadow-card: 0 1px 2px rgb(24 24 27 / 0.04), 0 1px 3px rgb(24 24 27 / 0.06);
+  --shadow-card-hover: 0 4px 12px rgb(24 24 27 / 0.08);
+  --shadow-pop: 0 12px 32px rgb(24 24 27 / 0.14), 0 2px 6px rgb(24 24 27 / 0.06);
+
+  /* Breakpoint the components already assumed existed */
+  --breakpoint-xs: 28rem;
+}
+
+:root {
+  color-scheme: light;
+}
+
+html,
+body {
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
   margin: 0;
   padding: 0;
   max-width: 100vw;
   overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  font-family: var(--font-sans);
 }
 
 #root {
-  min-h-screen: 100vh;
-  background-color: #020617;
+  min-height: 100vh;
+  background-color: var(--color-canvas);
+}
+
+/* Thin neutral scrollbars (the components already referenced custom-scrollbar) */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-line-strong) transparent;
+}
+.custom-scrollbar::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: var(--color-line-strong);
+  border-radius: 9999px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Modal / dropdown entrance, replaces the animate-in plugin classes */
+@keyframes ui-enter {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+.animate-ui-enter {
+  animation: ui-enter 150ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

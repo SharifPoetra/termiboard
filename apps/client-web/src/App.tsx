@@ -28,9 +28,9 @@ export default function App() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-slate-950 text-emerald-400 font-mono flex flex-col items-center justify-center gap-2">
-        <div className="w-6 h-6 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin" />
-        <p className="text-xs tracking-widest animate-pulse">[ Loading TermiBoard... ]</p>
+      <div className="min-h-screen bg-canvas text-ink font-sans flex flex-col items-center justify-center gap-3">
+        <div className="w-6 h-6 border-2 border-brand-500 border-t-transparent rounded-full animate-spin" />
+        <p className="text-sm text-ink-muted">Loading TermiBoard…</p>
       </div>
     );
   }
