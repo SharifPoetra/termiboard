@@ -176,7 +176,7 @@ export const DashboardPage: React.FC = () => {
             >
               <Bell size={16} />
               {invitations.length > 0 && (
-                <span className="absolute -top-1.5 -right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-brand-600 text-[11px] font-medium text-white">
+                <span className="absolute -top-1.5 -right-1.5 flex h-4.5 w-4.5 items-center justify-center rounded-full bg-brand-600 text-xs font-medium text-white">
                   {invitations.length}
                 </span>
               )}
