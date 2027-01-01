@@ -1,6 +1,24 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Terminal, Kanban, ArrowRight, Activity, Shield, Cpu, Users, Menu, X } from 'lucide-react';
+import { Terminal, Kanban, ArrowRight, Activity, Shield, Zap, Menu, X } from 'lucide-react';
+
+const FEATURES = [
+  {
+    icon: Activity,
+    title: 'Real-time sync',
+    body: 'Instant updates across team devices. Any card moved or column updated syncs without page reloads.',
+  },
+  {
+    icon: Shield,
+    title: 'Secure workspace',
+    body: 'Your data stays protected. Only invited members can access, view, or modify private project boards.',
+  },
+  {
+    icon: Zap,
+    title: 'Fast interface',
+    body: 'Built without heavy assets. A snappy workspace designed to keep you productive every day.',
+  },
+] as const;
 
 export const HomePage: React.FC = () => {
   const navigate = useNavigate();
@@ -12,39 +30,36 @@ export const HomePage: React.FC = () => {
   }, []);
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 font-mono flex flex-col selection:bg-emerald-500/30 overflow-x-hidden relative">
-      {/* Background grid effect */}
-      <div className="absolute inset-0 bg-[linear-gradient(to_right,#0f172a_1px,transparent_1px),linear-gradient(to_bottom,#0f172a_1px,transparent_1px)] bg-size-[4rem_4rem] mask-[radial-gradient(ellipse_60%_50%_at_50%_50%,#000_70%,transparent_100%)] pointer-events-none opacity-40 z-0" />
-
+    <div className="relative flex min-h-screen flex-col overflow-x-hidden bg-canvas font-sans text-ink selection:bg-brand-100 selection:text-brand-900">
       {/* Header */}
-      <header className="border-b border-slate-900/80 bg-slate-950/50 backdrop-blur-md relative z-50 px-4 md:px-8 py-3.5 flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <Terminal className="text-emerald-400 animate-pulse" size={18} />
-          <span className="text-xs font-bold tracking-widest uppercase text-slate-200">
-            TermiBoard // Workspace Gate
-          </span>
+      <header className="relative z-50 flex items-center justify-between border-b border-line px-4 py-3.5 md:px-8">
+        <div className="flex items-center gap-2.5">
+          <Terminal className="text-brand-600" size={20} />
+          <span className="text-sm font-semibold tracking-tight text-ink">TermiBoard</span>
         </div>
 
         {/* Desktop navigation */}
-        <div className="hidden sm:flex items-center gap-4">
+        <div className="hidden items-center gap-3 sm:flex">
           <button
             onClick={() => navigate('/login')}
-            className="text-[11px] text-slate-400 hover:text-emerald-400 font-bold transition-colors uppercase bg-transparent border-none cursor-pointer"
+            className="cursor-pointer border-none bg-transparent text-sm font-medium text-ink-muted transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/25 rounded-md px-2 py-1"
           >
-            [ Sign In ]
+            Sign in
           </button>
           <button
             onClick={() => navigate('/register')}
-            className="text-[11px] bg-emerald-950/40 hover:bg-emerald-900/20 text-emerald-400 px-2.5 py-1 rounded border border-emerald-900/30 transition-all font-bold uppercase cursor-pointer"
+            className="cursor-pointer rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/25"
           >
-            [ Sign Up ]
+            Get started
           </button>
         </div>
 
         {/* Mobile menu toggle */}
         <button
           onClick={() => setIsMenuOpen(!isMenuOpen)}
-          className="sm:hidden text-slate-400 hover:text-emerald-400 bg-slate-900 border border-slate-800 p-1.5 rounded cursor-pointer transition-colors"
+          aria-label="Toggle navigation menu"
+          aria-expanded={isMenuOpen}
+          className="cursor-pointer rounded-md border border-line bg-surface p-1.5 text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink sm:hidden focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/25"
         >
           {isMenuOpen ? <X size={16} /> : <Menu size={16} />}
         </button>
@@ -52,106 +67,85 @@ export const HomePage: React.FC = () => {
 
       {/* Mobile menu drawer */}
       {isMenuOpen && (
-        <div className="sm:hidden fixed inset-x-0 top-12.25 bg-slate-950 border-b border-slate-800 z-40 shadow-2xl p-4 flex flex-col gap-3 animate-in slide-in-from-top duration-200 font-mono">
-          <div className="text-[9px] text-slate-600 uppercase tracking-widest border-b border-slate-900 pb-1">
-            // Account Navigation
-          </div>
+        <div className="fixed inset-x-0 top-14 z-40 flex flex-col gap-2 border-b border-line bg-surface p-4 shadow-pop animate-ui-enter sm:hidden">
           <button
             onClick={() => {
               setIsMenuOpen(false);
               navigate('/login');
             }}
-            className="w-full text-left text-xs font-bold text-slate-300 hover:text-emerald-400 bg-slate-900/50 border border-slate-900 px-3 py-2.5 rounded uppercase"
+            className="w-full cursor-pointer rounded-lg border border-line bg-surface px-3 py-2.5 text-left text-sm font-medium text-ink transition-colors hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/25"
           >
-            &gt; [ Sign In ]
+            Sign in
           </button>
           <button
             onClick={() => {
               setIsMenuOpen(false);
               navigate('/register');
             }}
-            className="w-full text-left text-xs font-bold text-emerald-400 bg-emerald-950/20 border border-emerald-900/30 px-3 py-2.5 rounded uppercase"
+            className="w-full cursor-pointer rounded-lg bg-brand-600 px-3 py-2.5 text-left text-sm font-medium text-white transition-colors hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/25"
           >
-            &gt; [ Create Account ]
+            Create account
           </button>
         </div>
       )}
 
       {/* Hero section */}
-      <main className="flex-1 max-w-4xl w-full mx-auto px-4 md:px-6 py-12 md:py-20 flex flex-col items-center justify-center relative z-10 text-center space-y-8">
-        <div className="w-16 h-16 rounded-full border border-emerald-500/20 bg-slate-900/60 flex items-center justify-center text-emerald-400 shadow-xl shadow-emerald-950/20 relative">
-          <div className="absolute inset-0 rounded-full bg-emerald-500/5 animate-ping duration-1000" />
-          <Kanban size={28} />
+      <main className="relative z-10 mx-auto flex w-full max-w-4xl flex-1 flex-col items-center justify-center space-y-10 px-4 py-12 text-center md:px-6 md:py-20">
+        <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-600 text-white shadow-card">
+          <Kanban size={26} />
         </div>
 
-        <div className="space-y-3 max-w-2xl">
-          <h1 className="text-xl md:text-3xl font-extrabold tracking-tight text-slate-100 uppercase">
-            Minimalist Real-Time Kanban Board
+        <div className="max-w-2xl space-y-4">
+          <span className="inline-block rounded-full border border-brand-100 bg-brand-50 px-3 py-1 text-xs font-medium text-brand-700">
+            Real-time collaboration
+          </span>
+          <h1 className="text-3xl font-semibold tracking-tight text-ink md:text-5xl">
+            Minimalist real-time Kanban board
           </h1>
-          <p className="text-xs md:text-sm text-slate-400 leading-relaxed max-w-xl mx-auto font-mono">
-            &gt;_ Manage your projects with speed. Organize tasks into visual columns, collaborate with your team in
-            real time, and track progress through a clean, distraction-free terminal interface.
+          <p className="mx-auto max-w-xl text-base leading-relaxed text-ink-muted">
+            Manage your projects with speed. Organize tasks into visual columns, collaborate with your team in real
+            time, and track progress in a clean, distraction-free workspace.
           </p>
         </div>
 
         {/* CTA buttons */}
-        <div className="flex flex-col sm:flex-row items-center gap-4 justify-center w-full max-w-xs sm:max-w-none">
+        <div className="flex w-full max-w-xs flex-col items-center justify-center gap-3 sm:max-w-none sm:flex-row">
           <button
             onClick={() => navigate('/register')}
-            className="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-bold px-5 py-3 text-xs rounded uppercase flex items-center justify-center gap-2 cursor-pointer transition-colors shadow-lg shadow-emerald-950/30"
+            className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-brand-600 px-5 py-3 text-sm font-medium text-white shadow-sm transition-colors hover:bg-brand-700 sm:w-auto focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/25"
           >
-            Get Started Free <ArrowRight size={14} />
+            Get started free <ArrowRight size={16} />
           </button>
           <button
             onClick={() => navigate('/login')}
-            className="w-full sm:w-auto border border-slate-800 hover:border-slate-700 bg-slate-900/40 hover:bg-slate-900 text-slate-300 font-bold px-5 py-3 text-xs rounded uppercase flex items-center justify-center gap-2 cursor-pointer transition-colors"
+            className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-line bg-surface px-5 py-3 text-sm font-medium text-ink transition-colors hover:bg-surface-muted sm:w-auto focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/25"
           >
-            Open Dashboard
+            Open dashboard
           </button>
         </div>
 
         {/* Features grid */}
-        <section className="grid grid-cols-1 sm:grid-cols-3 gap-4 w-full pt-12 border-t border-slate-900/80">
-          <div className="bg-slate-900/40 border border-slate-900 p-4 rounded text-left space-y-2 group hover:border-emerald-500/20 transition-all">
-            <div className="text-emerald-400 p-1.5 bg-slate-950 border border-slate-800 w-fit rounded">
-              <Activity size={14} />
+        <section className="grid w-full grid-cols-1 gap-4 border-t border-line pt-12 sm:grid-cols-3">
+          {FEATURES.map(({ icon: Icon, title, body }) => (
+            <div
+              key={title}
+              className="group space-y-3 rounded-xl border border-line bg-surface p-5 text-left shadow-card transition-shadow hover:shadow-card-hover"
+            >
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
+                <Icon size={18} />
+              </div>
+              <h3 className="text-sm font-semibold text-ink">{title}</h3>
+              <p className="text-sm leading-relaxed text-ink-muted">{body}</p>
             </div>
-            <h3 className="text-xs font-bold text-slate-300 uppercase tracking-wide">01 // Real-Time Sync</h3>
-            <p className="text-[11px] text-slate-500 group-hover:text-slate-400 leading-relaxed transition-colors">
-              Instant updates across team devices. Any card moved or column updated syncs flawlessly without page
-              reloads.
-            </p>
-          </div>
-
-          <div className="bg-slate-900/40 border border-slate-900 p-4 rounded text-left space-y-2 group hover:border-emerald-500/20 transition-all">
-            <div className="text-emerald-400 p-1.5 bg-slate-950 border border-slate-800 w-fit rounded">
-              <Shield size={14} />
-            </div>
-            <h3 className="text-xs font-bold text-slate-300 uppercase tracking-wide">02 // Secure Workspace</h3>
-            <p className="text-[11px] text-slate-500 group-hover:text-slate-400 leading-relaxed transition-colors">
-              Your data is fully protected. Only invited team members can access, view, or modify private project
-              boards.
-            </p>
-          </div>
-
-          <div className="bg-slate-900/40 border border-slate-900 p-4 rounded text-left space-y-2 group hover:border-emerald-500/20 transition-all">
-            <div className="text-emerald-400 p-1.5 bg-slate-950 border border-slate-800 w-fit rounded">
-              <Cpu size={14} />
-            </div>
-            <h3 className="text-xs font-bold text-slate-300 uppercase tracking-wide">03 // Fast Interface</h3>
-            <p className="text-[11px] text-slate-500 group-hover:text-slate-400 leading-relaxed transition-colors">
-              Built without heavy assets. Enjoy an ultra-fast, snappy workspace designed to boost your daily
-              productivity.
-            </p>
-          </div>
+          ))}
         </section>
       </main>
 
       {/* Footer */}
-      <footer className="bg-slate-950 border-t border-slate-900 py-3 px-4 text-center text-[10px] text-slate-600 flex flex-col sm:flex-row items-center justify-between gap-2 z-10">
-        <div>[SYS_STATUS: OPTIMAL] // LOCAL_CLOCK: {new Date().toLocaleDateString()}</div>
-        <div className="flex items-center gap-1">
-          <Users size={10} /> <span>CORE_DEV_VERSION_1.0.0_STABLE</span>
+      <footer className="relative z-10 flex flex-col items-center justify-between gap-2 border-t border-line bg-surface px-4 py-4 text-xs text-ink-subtle sm:flex-row">
+        <div>© {new Date().getFullYear()} TermiBoard</div>
+        <div className="flex items-center gap-1.5">
+          <Terminal size={12} /> <span>Version 1.0.0</span>
         </div>
       </footer>
     </div>

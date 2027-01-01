@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useState } from 'react';
 import { io, Socket } from 'socket.io-client';
 import { useAuthStore } from '../store/authStore';
 import { ServerToClientEvents, ClientToServerEvents } from '@termiboard/core';
@@ -9,7 +9,7 @@ interface UseSocketOptions {
 }
 
 export const useSocket = (options?: UseSocketOptions) => {
-  const socketRef = useRef<Socket<ServerToClientEvents, ClientToServerEvents> | null>(null);
+  const [socket, setSocket] = useState<Socket<ServerToClientEvents, ClientToServerEvents> | null>(null);
   const token = useAuthStore((state) => state.token);
   const user = useAuthStore((state) => state.user);
 
@@ -24,39 +24,39 @@ export const useSocket = (options?: UseSocketOptions) => {
     const backendUrl = import.meta.env.VITE_API_URL || 'http://localhost:3001';
 
     // Initialize socket connection using the dynamic gateway URL
-    socketRef.current = io(backendUrl, {
+    const instance = io(backendUrl, {
       auth: { token },
       transports: ['websocket'],
     });
 
-    const socket = socketRef.current;
+    // Publish through state so consumers re-render once the connection is live
+    void Promise.resolve().then(() => setSocket(instance));
 
-    socket.on('connect', () => {
+    instance.on('connect', () => {
       if (boardId) {
         console.log(`[WS] Tunneling board room: ${boardId}`);
-        socket.emit('join_board', boardId);
+        instance.emit('join_board', boardId);
       }
       if (subscribeNotifications && user?.id) {
         console.log(`[WS] Subscribing to notification tunnel for user: ${user.id}`);
-        socket.emit('subscribe_notifications', user.id);
+        instance.emit('subscribe_notifications', user.id);
       }
     });
 
-    socket.on('disconnect', () => {
+    instance.on('disconnect', () => {
       console.log('[WS] Disconnected from gateway stream.');
     });
 
-    socket.on('connect_error', (err) => {
+    instance.on('connect_error', (err) => {
       console.error('[WS] Connection auth failure:', err.message);
     });
 
     // Cleanup connection stream when component unmounts or boardId shifts
     return () => {
-      if (socket) {
-        socket.disconnect();
-      }
+      instance.disconnect();
+      setSocket(null);
     };
   }, [boardId, subscribeNotifications, token, user?.id]);
 
-  return socketRef.current;
+  return socket;
 };

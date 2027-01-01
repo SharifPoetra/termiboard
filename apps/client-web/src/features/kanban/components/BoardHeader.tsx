@@ -36,42 +36,54 @@ export const BoardHeader: React.FC<BoardHeaderProps> = ({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
+  const MENU_ITEMS = [
+    { label: 'Invite user', icon: UserPlus, action: onInvite, tone: 'default' },
+    { label: 'View members', icon: Users, action: onMembers, tone: 'default' },
+    { label: 'Edit board', icon: Edit2, action: onEdit, tone: 'default' },
+    { label: 'Leave board', icon: LogOut, action: onLeave, tone: 'default' },
+    { label: 'Delete board', icon: Trash2, action: onDelete, tone: 'danger' },
+  ] as const;
+
   return (
-    <header className="bg-slate-900 border-b border-slate-800 px-4 md:px-6 py-3 flex items-center justify-between shadow-md">
-      <div className="flex items-center gap-3 min-w-0">
+    <header className="sticky top-0 z-40 flex items-center justify-between border-b border-line bg-surface/85 px-4 py-3 backdrop-blur-md md:px-6">
+      <div className="flex min-w-0 items-center gap-3">
         <button
           onClick={() => navigate('/dashboard')}
-          className="p-1.5 rounded hover:bg-slate-800 text-slate-400 hover:text-slate-200 transition-colors bg-transparent border-none cursor-pointer shrink-0"
+          className="shrink-0 cursor-pointer rounded-md border-none bg-transparent p-1.5 text-ink-subtle transition-colors hover:bg-surface-muted hover:text-ink focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/25"
+          aria-label="Back to dashboard"
         >
           <ArrowLeft size={16} />
         </button>
-        <div className="flex items-center gap-2 min-w-0">
-          <Terminal className="text-emerald-400 animate-pulse shrink-0" size={18} />
-          <span className="text-xs md:text-sm font-bold text-slate-200 truncate tracking-wide flex items-center gap-2">
-            BOARD // {boardName || `${boardId.substring(0, 8)}...`}
+        <div className="flex min-w-0 items-center gap-2">
+          <Terminal className="shrink-0 text-brand-600" size={18} />
+          <span className="flex items-center gap-2 truncate text-sm font-semibold tracking-tight text-ink">
+            {boardName || `${boardId.substring(0, 8)}…`}
           </span>
 
           {/* Desktop-only action icons */}
           <button
             onClick={onEdit}
-            className="hidden md:inline-block text-slate-500 hover:text-cyan-400 bg-transparent border-none p-0.5 cursor-pointer transition-colors"
-            title="Edit Board"
+            className="hidden cursor-pointer border-none bg-transparent p-1 text-ink-subtle transition-colors hover:text-brand-600 md:inline-block focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/25 rounded-md"
+            title="Edit board"
+            aria-label="Edit board"
           >
-            <Edit2 size={11} />
+            <Edit2 size={13} />
           </button>
           <button
             onClick={onDelete}
-            className="hidden md:inline-block text-slate-500 hover:text-red-400 bg-transparent border-none p-0.5 cursor-pointer transition-colors"
-            title="Delete Board"
+            className="hidden cursor-pointer border-none bg-transparent p-1 text-ink-subtle transition-colors hover:text-danger md:inline-block focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/25 rounded-md"
+            title="Delete board"
+            aria-label="Delete board"
           >
-            <Trash2 size={11} />
+            <Trash2 size={13} />
           </button>
           <button
             onClick={onLeave}
-            className="hidden md:inline-block text-slate-500 hover:text-amber-400 bg-transparent border-none p-0.5 cursor-pointer transition-colors"
-            title="Leave Board"
+            className="hidden cursor-pointer border-none bg-transparent p-1 text-ink-subtle transition-colors hover:text-warning md:inline-block focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/25 rounded-md"
+            title="Leave board"
+            aria-label="Leave board"
           >
-            <LogOut size={11} />
+            <LogOut size={13} />
           </button>
         </div>
       </div>
@@ -80,85 +92,52 @@ export const BoardHeader: React.FC<BoardHeaderProps> = ({
         {/* Desktop action buttons */}
         <button
           onClick={onInvite}
-          className="hidden md:flex bg-slate-950 border-slate-800 hover:border-emerald-500/40 text-slate-400 hover:text-emerald-400 px-2.5 py-1 rounded text-xs items-center gap-1.5 transition-all duration-150 cursor-pointer uppercase font-bold"
+          className="hidden cursor-pointer items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 py-1.5 text-xs font-medium text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink md:flex focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/25"
         >
-          <UserPlus size={12} />
+          <UserPlus size={13} />
           <span>Invite</span>
         </button>
         <button
           onClick={onMembers}
-          className="hidden md:flex bg-slate-950 border-slate-800 hover:border-cyan-500/40 text-slate-400 hover:text-cyan-400 px-2.5 py-1 rounded text-xs items-center gap-1.5 transition-all duration-150 cursor-pointer uppercase font-bold"
+          className="hidden cursor-pointer items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 py-1.5 text-xs font-medium text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink md:flex focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/25"
         >
-          <Users size={12} />
+          <Users size={13} />
           <span>Members</span>
         </button>
 
         {/* Live sync indicator */}
-        <div className="text-[10px] text-emerald-400 bg-slate-950 border-emerald-500/20 px-2 py-0.5 rounded flex items-center gap-1.5 shadow-sm shrink-0">
-          <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping" />
-          <span>LIVE SYNC</span>
+        <div className="flex shrink-0 items-center gap-1.5 rounded-full border border-success-line bg-success-soft px-2.5 py-1 text-xs font-medium text-success">
+          <div className="h-1.5 w-1.5 rounded-full bg-success" />
+          <span>Live sync</span>
         </div>
 
         {/* Mobile dropdown */}
         <div className="relative md:hidden" ref={dropdownRef}>
           <button
             onClick={() => setDropdownOpen(!dropdownOpen)}
-            className="p-1.5 rounded bg-slate-950 border border-slate-800 text-slate-400 hover:text-slate-200 transition-colors cursor-pointer"
+            className="cursor-pointer rounded-lg border border-line bg-surface p-2 text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/25"
+            aria-label="Board actions"
+            aria-expanded={dropdownOpen}
           >
-            <MoreVertical size={14} />
+            <MoreVertical size={15} />
           </button>
           {dropdownOpen && (
-            <div className="absolute right-0 mt-1.5 w-40 bg-slate-900 border border-slate-800 rounded shadow-xl z-50 overflow-hidden text-[11px]">
-              <button
-                onClick={() => {
-                  onInvite();
-                  setDropdownOpen(false);
-                }}
-                className="w-full px-3 py-2.5 text-left text-slate-300 hover:text-emerald-400 hover:bg-slate-950 border-none bg-transparent cursor-pointer flex items-center gap-2 uppercase font-bold transition-colors"
-              >
-                <UserPlus size={12} />
-                <span>Invite User</span>
-              </button>
-              <button
-                onClick={() => {
-                  onMembers();
-                  setDropdownOpen(false);
-                }}
-                className="w-full px-3 py-2.5 text-left text-slate-300 hover:text-cyan-400 hover:bg-slate-950 border-none bg-transparent cursor-pointer flex items-center gap-2 uppercase font-bold transition-colors border-t border-slate-800"
-              >
-                <Users size={12} />
-                <span>View Members</span>
-              </button>
-              <button
-                onClick={() => {
-                  onEdit();
-                  setDropdownOpen(false);
-                }}
-                className="w-full px-3 py-2.5 text-left text-slate-300 hover:text-cyan-400 hover:bg-slate-950 border-none bg-transparent cursor-pointer flex items-center gap-2 uppercase font-bold transition-colors border-t border-slate-800"
-              >
-                <Edit2 size={11} />
-                <span>Edit Board</span>
-              </button>
-              <button
-                onClick={() => {
-                  onLeave();
-                  setDropdownOpen(false);
-                }}
-                className="w-full px-3 py-2.5 text-left text-amber-400 hover:text-amber-300 hover:bg-slate-950 border-none bg-transparent cursor-pointer flex items-center gap-2 uppercase font-bold transition-colors border-t border-slate-800"
-              >
-                <LogOut size={11} />
-                <span>Leave Board</span>
-              </button>
-              <button
-                onClick={() => {
-                  onDelete();
-                  setDropdownOpen(false);
-                }}
-                className="w-full px-3 py-2.5 text-left text-red-400 hover:text-red-300 hover:bg-slate-950 border-none bg-transparent cursor-pointer flex items-center gap-2 uppercase font-bold transition-colors border-t border-slate-800"
-              >
-                <Trash2 size={11} />
-                <span>Delete Board</span>
-              </button>
+            <div className="absolute right-0 z-50 mt-1.5 w-44 overflow-hidden rounded-xl border border-line bg-surface text-sm shadow-pop animate-ui-enter">
+              {MENU_ITEMS.map(({ label, icon: Icon, action, tone }, i) => (
+                <button
+                  key={label}
+                  onClick={() => {
+                    action();
+                    setDropdownOpen(false);
+                  }}
+                  className={`flex w-full cursor-pointer items-center gap-2 border-none bg-transparent px-3 py-2.5 text-left font-medium transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-brand-500/25 ${
+                    i > 0 ? 'border-t border-line' : ''
+                  } ${tone === 'danger' ? 'text-danger hover:bg-danger-soft' : 'text-ink-muted hover:bg-surface-muted hover:text-ink'}`}
+                >
+                  <Icon size={14} />
+                  <span>{label}</span>
+                </button>
+              ))}
             </div>
           )}
         </div>

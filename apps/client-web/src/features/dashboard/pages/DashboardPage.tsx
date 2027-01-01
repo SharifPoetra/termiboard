@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import type { Board } from '@termiboard/core';
 import { useBoardStore } from '../../../store/boardStore';
 import { useAuthStore } from '../../../store/authStore';
 import { useNotificationStore } from '../../../store/notificationStore';
@@ -25,7 +26,7 @@ export const DashboardPage: React.FC = () => {
   const [newBoardName, setNewBoardName] = useState('');
   const [newBoardDesc, setNewBoardDesc] = useState('');
   const [formError, setFormError] = useState('');
-  const [isEvacuated, setIsEvacuated] = useState(false);
+  const [isEvacuated, setIsEvacuated] = useState(() => sessionStorage.getItem('TERMINAL_EVAC_SIGNAL') === 'true');
 
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [editingBoard, setEditingBoard] = useState<{ id: string; name: string; description: string } | null>(null);
@@ -51,11 +52,8 @@ export const DashboardPage: React.FC = () => {
   useEffect(() => {
     fetchBoards();
     fetchPendingInvitations();
-    if (sessionStorage.getItem('TERMINAL_EVAC_SIGNAL') === 'true') {
-      setIsEvacuated(true);
-      sessionStorage.removeItem('TERMINAL_EVAC_SIGNAL');
-    }
-  }, []);
+    sessionStorage.removeItem('TERMINAL_EVAC_SIGNAL');
+  }, [fetchBoards, fetchPendingInvitations]);
 
   // Close notification dropdown on outside click
   useEffect(() => {
@@ -79,7 +77,7 @@ export const DashboardPage: React.FC = () => {
     setFormError('');
 
     if (!newBoardName.trim()) {
-      setFormError('Board identity name cannot be empty');
+      setFormError('Board name cannot be empty');
       return;
     }
 
@@ -87,7 +85,7 @@ export const DashboardPage: React.FC = () => {
       await createBoard({ name: newBoardName, description: newBoardDesc });
       setNewBoardName('');
       setNewBoardDesc('');
-    } catch (err) {
+    } catch {
       // Error handled globally by the store
     }
   };
@@ -101,7 +99,7 @@ export const DashboardPage: React.FC = () => {
     setDeleteModalOpen(true);
   };
 
-  const handleOpenEdit = (e: React.MouseEvent, board: any) => {
+  const handleOpenEdit = (e: React.MouseEvent, board: Board) => {
     e.stopPropagation(); // Prevent navigation to board on edit click
     setEditingBoard({ id: board.id, name: board.name, description: board.description || '' });
     setEditModalOpen(true);
@@ -149,71 +147,72 @@ export const DashboardPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 font-mono flex flex-col selection:bg-emerald-500/30">
-      <header className="bg-slate-900 border-b border-slate-800 px-4 md:px-6 py-3 flex flex-row items-center justify-between shadow-md gap-4">
-        <div className="flex items-center gap-2 md:gap-3 min-w-0">
-          <Terminal className="text-emerald-400 animate-pulse shrink-0" size={18} />
-          <div className="flex items-center gap-2 min-w-0">
-            <span className="text-xs md:text-sm font-bold tracking-widest text-slate-200 shrink-0">Dashboard //</span>
+    <div className="flex min-h-screen flex-col bg-canvas font-sans text-ink selection:bg-brand-100 selection:text-brand-900">
+      <header className="sticky top-0 z-40 flex flex-row items-center justify-between gap-4 border-b border-line bg-surface/85 px-4 py-3 backdrop-blur-md md:px-6">
+        <div className="flex min-w-0 items-center gap-2 md:gap-3">
+          <Terminal className="shrink-0 text-brand-600" size={18} />
+          <div className="flex min-w-0 items-center gap-2">
+            <span className="shrink-0 text-sm font-semibold tracking-tight text-ink">Dashboard</span>
             <button
               onClick={() => navigate('/profile')}
-              className="text-[10px] md:text-xs text-slate-400 bg-slate-950 px-2 py-0.5 rounded border border-slate-800 hover:border-emerald-500/40 hover:text-emerald-400 transition-colors font-mono cursor-pointer truncate"
-              title="Open Profile Settings"
+              className="cursor-pointer truncate rounded-md border border-line bg-surface-muted px-2 py-1 text-xs text-ink-muted transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/25"
+              title="Open profile settings"
             >
-              User: {user?.username}
+              {user?.username}
             </button>
           </div>
         </div>
 
-        <div className="flex items-center gap-4 shrink-0">
+        <div className="flex shrink-0 items-center gap-3">
           {/* Notification bell */}
           <div className="relative" ref={notiDropdownRef}>
             <button
               onClick={() => setNotiDropdownOpen(!notiDropdownOpen)}
-              className="relative p-1.5 rounded bg-slate-950 border border-slate-800 text-slate-400 hover:text-amber-400 hover:border-amber-500/30 transition-colors cursor-pointer"
-              title="System Notifications"
+              aria-label={`Notifications (${invitations.length})`}
+              className="relative cursor-pointer rounded-lg border border-line bg-surface p-2 text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/25"
+              title="Notifications"
             >
-              <Bell size={14} className={invitations.length > 0 ? 'animate-bounce' : ''} />
+              <Bell size={16} />
               {invitations.length > 0 && (
-                <span className="absolute -top-1.5 -right-1.5 bg-red-500 text-white font-bold text-[9px] h-4 w-4 rounded-full flex items-center justify-center border border-slate-900 animate-in zoom-in-50">
+                <span className="absolute -top-1.5 -right-1.5 flex h-4.5 w-4.5 items-center justify-center rounded-full bg-brand-600 text-xs font-medium text-white">
                   {invitations.length}
                 </span>
               )}
             </button>
 
             {notiDropdownOpen && (
-              <div className="absolute right-0 mt-2 w-72 xs:w-80 bg-slate-900 border border-amber-500/30 rounded p-4 shadow-xl z-50 text-left animate-in fade-in slide-in-from-top-2 duration-150">
-                <div className="flex items-center gap-2 border-b border-slate-800 pb-3 mb-3">
-                  <Bell className="text-amber-400 shrink-0" size={14} />
-                  <h2 className="text-[11px] font-bold uppercase tracking-widest text-amber-400">
-                    SYSTEM NOTIFICATIONS ({invitations.length})
-                  </h2>
+              <div className="absolute right-0 z-50 mt-2 w-72 rounded-xl border border-line bg-surface p-4 text-left shadow-pop animate-ui-enter xs:w-80">
+                <div className="mb-3 flex items-center gap-2 border-b border-line pb-3">
+                  <Bell className="shrink-0 text-brand-600" size={16} />
+                  <h2 className="text-xs font-semibold text-ink">Invitations ({invitations.length})</h2>
                 </div>
 
                 {invitations.length === 0 ? (
-                  <p className="text-[10px] text-slate-500 py-2 text-center">&gt; No pending notifications.</p>
+                  <p className="py-2 text-center text-xs text-ink-subtle">No pending invitations.</p>
                 ) : (
-                  <div className="space-y-3 max-h-60 overflow-y-auto custom-scrollbar pr-1">
+                  <div className="custom-scrollbar max-h-60 space-y-3 overflow-y-auto pr-1">
                     {invitations.map((inv) => (
-                      <div key={inv.id} className="bg-slate-950 border border-slate-800 p-2.5 rounded text-[11px]">
-                        <p className="text-slate-300 mb-2 leading-relaxed">
-                          &gt; You have been invited to collaborate on board:{' '}
-                          <span className="text-emerald-400 font-bold">#{inv.boardId.substring(0, 8)}</span>
+                      <div key={inv.id} className="rounded-lg border border-line bg-surface-muted p-3">
+                        <p className="mb-2 text-sm leading-relaxed text-ink-muted">
+                          You were invited to collaborate on{' '}
+                          <span className="font-mono font-medium text-ink">
+                            #{inv.boardId.substring(0, 8)}
+                          </span>
                         </p>
-                        <div className="flex items-center gap-2 justify-end font-bold pt-1.5 border-t border-slate-900">
+                        <div className="flex items-center justify-end gap-2 border-t border-line pt-2">
                           <button
                             onClick={() => handleReject(inv.boardId)}
                             disabled={actionLoading}
-                            className="text-red-400 hover:text-red-300 bg-transparent border-none cursor-pointer px-2 py-0.5 uppercase text-[10px]"
+                            className="cursor-pointer rounded-md border-none bg-transparent px-2 py-1 text-xs font-medium text-danger transition-colors hover:bg-danger-soft focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-danger/20 disabled:cursor-not-allowed disabled:opacity-50"
                           >
-                            [ REJECT ]
+                            Decline
                           </button>
                           <button
                             onClick={() => handleAccept(inv.boardId)}
                             disabled={actionLoading}
-                            className="bg-emerald-500 hover:bg-emerald-400 text-slate-950 px-2.5 py-0.5 rounded cursor-pointer transition-colors uppercase text-[10px]"
+                            className="cursor-pointer rounded-md border-none bg-brand-600 px-2.5 py-1 text-xs font-medium text-white transition-colors hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/25 disabled:cursor-not-allowed disabled:opacity-50"
                           >
-                            [ ACCEPT ]
+                            Accept
                           </button>
                         </div>
                       </div>
@@ -226,27 +225,25 @@ export const DashboardPage: React.FC = () => {
 
           <button
             onClick={handleLogout}
-            className="text-[11px] md:text-xs font-bold uppercase tracking-wider text-red-400 hover:text-red-300 flex items-center gap-1.5 bg-transparent border-none cursor-pointer transition-colors"
+            className="flex cursor-pointer items-center gap-1.5 border-none bg-transparent text-sm font-medium text-ink-muted transition-colors hover:text-danger focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/25 rounded-md"
           >
-            <LogOut size={13} /> <span className="hidden xs:inline">[ LOGOUT ]</span>
-            <span className="xs:hidden">[ EXIT ]</span>
+            <LogOut size={14} /> <span className="hidden xs:inline">Log out</span>
+            <span className="xs:hidden">Exit</span>
           </button>
         </div>
       </header>
 
-      <main className="flex-1 p-4 md:p-6 max-w-7xl w-full mx-auto grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 gap-6">
+      <main className="mx-auto grid w-full max-w-7xl flex-1 grid-cols-1 gap-6 p-4 sm:grid-cols-3 md:p-6 lg:grid-cols-4">
         {/* Create board panel */}
-        <div className="sm:col-span-1 space-y-6">
-          <section className="bg-slate-900 border border-slate-800 rounded p-4 md:p-5 h-fit shadow-lg">
-            <div className="flex items-center gap-2 border-b border-slate-800 pb-3 mb-4">
-              <FolderPlus className="text-emerald-400 shrink-0" size={16} />
-              <h2 className="text-[11px] md:text-xs font-bold uppercase tracking-widest text-slate-300">
-                CREATE NEW BOARD
-              </h2>
+        <div className="space-y-6 sm:col-span-1">
+          <section className="h-fit rounded-xl border border-line bg-surface p-5 shadow-card">
+            <div className="mb-4 flex items-center gap-2.5 border-b border-line pb-3">
+              <FolderPlus className="shrink-0 text-brand-600" size={18} />
+              <h2 className="text-sm font-semibold text-ink">Create new board</h2>
             </div>
 
             {error && !formError && (
-              <div className="bg-red-950/30 border border-red-500/20 rounded p-2.5 text-[11px] text-red-400 mb-3">
+              <div className="mb-3 rounded-lg border border-danger-line bg-danger-soft p-3 text-sm text-danger">
                 {error}
               </div>
             )}
@@ -254,7 +251,7 @@ export const DashboardPage: React.FC = () => {
             <form onSubmit={handleCreateBoard} className="space-y-1">
               <Input
                 ref={inputRef}
-                label="Board Name"
+                label="Board name"
                 placeholder="e.g., Marketing Campaign"
                 value={newBoardName}
                 onChange={(e) => {
@@ -265,80 +262,74 @@ export const DashboardPage: React.FC = () => {
                 disabled={isLoading}
               />
               <Input
-                label="Description (Optional)"
-                placeholder="Brief summary of this project..."
+                label="Description (optional)"
+                placeholder="Brief summary of this project"
                 value={newBoardDesc}
                 onChange={(e) => setNewBoardDesc(e.target.value)}
                 disabled={isLoading}
               />
-              <Button type="submit" isLoading={isLoading} className="mt-2 w-full text-xs py-2.5">
-                Create Project Board
+              <Button type="submit" isLoading={isLoading} className="mt-2">
+                Create board
               </Button>
             </form>
           </section>
         </div>
 
         {/* Board list */}
-        <section className="sm:col-span-2 lg:col-span-3 flex flex-col gap-4">
-          <div className="flex items-center gap-2 border-b border-slate-800 pb-3">
-            <Layout className="text-emerald-400 shrink-0" size={16} />
-            <h2 className="text-[11px] md:text-xs font-bold uppercase tracking-widest text-slate-300">
-              MY BOARDS ({boards.length})
-            </h2>
+        <section className="flex flex-col gap-4 sm:col-span-2 lg:col-span-3">
+          <div className="flex items-center gap-2.5 border-b border-line pb-3">
+            <Layout className="shrink-0 text-brand-600" size={18} />
+            <h2 className="text-sm font-semibold text-ink">My boards ({boards.length})</h2>
           </div>
 
           {isLoading && boards.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-12 gap-3">
-              <Loader2 className="text-emerald-400 animate-spin" size={24} />
-              <p className="text-xs text-slate-500 uppercase tracking-wider">Fetching boards...</p>
+            <div className="flex flex-col items-center justify-center gap-3 py-12">
+              <Loader2 className="animate-spin text-brand-600" size={24} />
+              <p className="text-sm text-ink-muted">Loading boards…</p>
             </div>
           ) : boards.length === 0 ? (
-            <div
+            <button
               onClick={handleFocusInput}
-              className="border border-dashed border-slate-800 hover:border-emerald-500/30 rounded-lg p-8 md:p-12 text-center bg-slate-900/40 cursor-pointer group transition-colors"
+              className="group w-full cursor-pointer rounded-xl border border-dashed border-line-strong bg-surface p-10 text-center transition-colors hover:border-brand-300 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/25"
             >
-              <TerminalSquare
-                className="mx-auto text-slate-700 group-hover:text-emerald-500 transition-colors mb-3"
-                size={32}
-              />
-              <p className="text-[11px] text-slate-500 group-hover:text-slate-300 tracking-wide uppercase px-2 font-mono transition-colors">
-                &gt; No project boards found. <br />
-                <span className="text-emerald-400 underline">[ Create your first board now ]</span>
+              <TerminalSquare className="mx-auto mb-3 text-ink-faint transition-colors group-hover:text-brand-600" size={32} />
+              <p className="px-2 text-sm text-ink-muted transition-colors group-hover:text-ink">
+                No boards yet. <span className="font-medium text-brand-600">Create your first board</span>
               </p>
-            </div>
+            </button>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               {boards.map((board) => (
                 <div
                   key={board.id}
                   onClick={() => navigate(`/board/${board.id}`)}
-                  className="bg-slate-900 border border-slate-800 hover:border-emerald-500/40 rounded p-4 flex flex-col justify-between shadow transition-all duration-200 cursor-pointer group hover:shadow-emerald-950/5 wrap-break-word min-w-0"
+                  className="group flex min-w-0 cursor-pointer flex-col justify-between wrap-break-word rounded-xl border border-line bg-surface p-4 shadow-card transition-all duration-150 hover:border-line-strong hover:shadow-card-hover"
                 >
                   <div className="min-w-0">
-                    <h3 className="text-xs md:text-sm font-bold text-slate-200 group-hover:text-emerald-400 font-mono tracking-wide mb-1.5 transition-colors truncate">
-                      / {board.name}
+                    <h3 className="mb-1.5 truncate text-sm font-semibold text-ink transition-colors group-hover:text-brand-600">
+                      {board.name}
                     </h3>
-                    <p className="text-[11px] md:text-xs text-slate-500 line-clamp-2 mb-4 leading-relaxed">
-                      {board.description || 'No system logging data description attached.'}
+                    <p className="mb-4 line-clamp-2 text-sm leading-relaxed text-ink-muted">
+                      {board.description || 'No description'}
                     </p>
                   </div>
-                  <div className="border-t border-slate-950/60 pt-2.5 mt-auto flex items-center justify-between text-[10px] text-slate-600 font-mono gap-2 min-w-0">
-                    <span className="truncate flex-1">ID: {board.id.substring(0, 8)}...</span>
-                    <div className="flex items-center gap-3 shrink-0">
+                  <div className="mt-auto flex min-w-0 items-center justify-between gap-2 border-t border-line pt-3 text-xs text-ink-subtle">
+                    <span className="flex-1 truncate font-mono">{board.id.substring(0, 8)}</span>
+                    <div className="flex shrink-0 items-center gap-2">
                       <span>{new Date(board.createdAt).toLocaleDateString()}</span>
                       <button
                         onClick={(e) => handleOpenEdit(e, board)}
-                        className="text-slate-500 hover:text-cyan-400 p-1 rounded hover:bg-slate-950 border border-transparent hover:border-slate-800/60 cursor-pointer transition-all duration-150"
-                        title="Edit Board"
+                        className="cursor-pointer rounded-md p-1 text-ink-subtle transition-colors hover:bg-brand-50 hover:text-brand-600 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/25"
+                        title="Edit board"
                       >
-                        <Edit2 size={12} />
+                        <Edit2 size={13} />
                       </button>
                       <button
                         onClick={(e) => handleDeleteOpenConfirm(e, board.id, board.name)}
-                        className="text-slate-500 hover:text-red-400 p-1 rounded hover:bg-slate-950 border border-transparent hover:border-slate-800/60 cursor-pointer transition-all duration-150"
-                        title="Delete Board"
+                        className="cursor-pointer rounded-md p-1 text-ink-subtle transition-colors hover:bg-danger-soft hover:text-danger focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/25"
+                        title="Delete board"
                       >
-                        <Trash2 size={12} />
+                        <Trash2 size={13} />
                       </button>
                     </div>
                   </div>
@@ -349,17 +340,20 @@ export const DashboardPage: React.FC = () => {
         </section>
       </main>
 
-      <EditBoardModal
-        isOpen={editModalOpen}
-        onClose={() => {
-          setEditModalOpen(false);
-          setEditingBoard(null);
-        }}
-        initialData={editingBoard}
-        onConfirm={async (name, description) => {
-          if (editingBoard) await updateBoard(editingBoard.id, { name, description });
-        }}
-      />
+      {editModalOpen && editingBoard && (
+        <EditBoardModal
+          key={editingBoard.id}
+          isOpen
+          initialData={editingBoard}
+          onClose={() => {
+            setEditModalOpen(false);
+            setEditingBoard(null);
+          }}
+          onConfirm={async (name, description) => {
+            if (editingBoard) await updateBoard(editingBoard.id, { name, description });
+          }}
+        />
+      )}
 
       <ConfirmModal
         isOpen={deleteModalOpen}

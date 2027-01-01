@@ -61,56 +61,56 @@ export const CardItem: React.FC<CardItemProps> = React.memo(({ card, isOverlay =
     <div
       ref={ref}
       style={style}
-      className={`bg-slate-950 border border-slate-800 hover:border-slate-700 p-3 rounded shadow-sm group min-w-0 break-words relative select-none ${
+      className={`relative min-w-0 wrap-break-word rounded-lg border bg-surface p-3 shadow-card transition-all group select-none ${
         isOverlay
-          ? 'border-emerald-500 shadow-emerald-500/20 shadow-lg cursor-grabbing scale-105'
-          : 'cursor-grab active:cursor-grabbing'
+          ? 'cursor-grabbing scale-[1.02] border-brand-500 shadow-pop ring-2 ring-brand-500/20'
+          : 'cursor-grab border-line hover:border-line-strong hover:shadow-card-hover active:cursor-grabbing'
       }`}
     >
-      <h4 className="text-xs font-bold text-slate-200 group-hover:text-emerald-400 transition-colors font-mono tracking-wide mb-1 pr-14 whitespace-normal break-words leading-relaxed">
+      <h4 className="mb-1 wrap-break-word whitespace-normal pr-14 text-sm font-medium leading-relaxed text-ink transition-colors group-hover:text-brand-600">
         {card.title}
       </h4>
 
       {card.content && (
-        <p className="text-[11px] text-slate-500 font-mono leading-relaxed mb-3 whitespace-pre-wrap break-words">
-          {card.content}
-        </p>
+        <p className="mb-3 wrap-break-word whitespace-pre-wrap text-xs leading-relaxed text-ink-muted">{card.content}</p>
       )}
 
-      <div className="flex items-center justify-between text-[9px] text-slate-600 font-mono border-t border-slate-900/50 pt-2">
-        <span className="flex items-center gap-0.5 truncate">
-          <Hash size={10} className="shrink-0" /> {card.id ? card.id.substring(0, 6) : 'task'}
+      <div className="flex items-center justify-between border-t border-line pt-2 text-xs text-ink-subtle">
+        <span className="flex items-center gap-1 truncate font-mono">
+          <Hash size={12} className="shrink-0" /> {card.id ? card.id.substring(0, 6) : 'task'}
         </span>
-        <span className="flex items-center gap-1 shrink-0">
-          <Calendar size={10} /> {new Date(card.createdAt).toLocaleDateString()}
+        <span className="flex shrink-0 items-center gap-1">
+          <Calendar size={12} /> {new Date(card.createdAt).toLocaleDateString()}
         </span>
       </div>
 
       {!isOverlay && (
         <div
-          className="absolute top-2.5 right-2.5 flex items-center gap-1 z-10 bg-slate-950/90 pl-1 py-0.5 rounded backdrop-blur-xs"
+          className="absolute top-2.5 right-2.5 z-10 flex items-center gap-1 rounded-md bg-surface/90 py-0.5 pl-1 backdrop-blur-xs"
           // Prevent button clicks from interfering with drag
           onMouseDown={(e) => e.stopPropagation()}
           onTouchStart={(e) => e.stopPropagation()}
           onClick={(e) => e.stopPropagation()}
         >
           {isPersisting ? (
-            <Loader2 size={14} className="text-emerald-400 animate-spin" />
+            <Loader2 size={15} className="animate-spin text-brand-600" />
           ) : (
             <>
               <button
                 onClick={() => setIsEditOpen(true)}
-                className="text-slate-500 hover:text-emerald-400 p-1 rounded bg-slate-900 border border-slate-800 cursor-pointer shadow-sm transition-colors"
-                title="Edit Task"
+                className="cursor-pointer rounded-md border border-line bg-surface p-1 text-ink-subtle shadow-sm transition-colors hover:text-brand-600 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/25"
+                title="Edit task"
+                aria-label="Edit task"
               >
-                <Edit2 size={10} />
+                <Edit2 size={12} />
               </button>
               <button
                 onClick={() => setIsConfirmOpen(true)}
-                className="text-slate-400 hover:text-red-400 p-1 rounded bg-slate-900 border border-slate-800 cursor-pointer shadow-sm transition-colors"
-                title="Delete Task"
+                className="cursor-pointer rounded-md border border-line bg-surface p-1 text-ink-subtle shadow-sm transition-colors hover:text-danger focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/25"
+                title="Delete task"
+                aria-label="Delete task"
               >
-                <X size={11} />
+                <X size={13} />
               </button>
             </>
           )}
@@ -119,13 +119,14 @@ export const CardItem: React.FC<CardItemProps> = React.memo(({ card, isOverlay =
 
       {!isOverlay && (
         <>
-          <EditCardModal
-            isOpen={isEditOpen}
-            initialTitle={card.title}
-            initialContent={card.content || ''}
-            onSave={handleSaveCardData}
-            onCancel={() => setIsEditOpen(false)}
-          />
+          {isEditOpen && (
+            <EditCardModal
+              initialTitle={card.title}
+              initialContent={card.content || ''}
+              onSave={handleSaveCardData}
+              onCancel={() => setIsEditOpen(false)}
+            />
+          )}
           <ConfirmModal
             isOpen={isConfirmOpen}
             title="Delete Card"

@@ -53,7 +53,7 @@ export const ProfilePage: React.FC = () => {
     setSuccessMessage(null);
 
     if (!username.trim() || !email.trim()) {
-      setValidationError('Identity parameters (Username/Email) cannot be left blank');
+      setValidationError('Username and email cannot be left blank');
       return;
     }
 
@@ -80,68 +80,56 @@ export const ProfilePage: React.FC = () => {
       setConfirmPassword('');
       setSuccessMessage('> Profile parameters reconfigured and committed to database successfully.');
       setIsEditing(false); // Back to view mode on success
-    } catch (err) {
+    } catch {
       // Error handled globally by the auth store
     }
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 font-mono flex flex-col selection:bg-emerald-500/30">
-      <header className="bg-slate-900 border-b border-slate-800 px-4 md:px-6 py-3 flex items-center justify-between shadow-md">
-        <div className="flex items-center gap-3 min-w-0">
+    <div className="min-h-screen bg-canvas text-ink font-sans flex flex-col selection:bg-brand-100 selection:text-brand-900">
+      <header className="sticky top-0 z-40 flex items-center justify-between border-b border-line bg-surface/85 px-4 py-3 backdrop-blur-md md:px-6">
+        <div className="flex min-w-0 items-center gap-3">
           <button
             onClick={() => navigate('/dashboard')}
-            className="p-1.5 rounded hover:bg-slate-800 text-slate-400 hover:text-slate-200 transition-colors bg-transparent border-none cursor-pointer shrink-0"
+            className="shrink-0 cursor-pointer rounded-md border-none bg-transparent p-1.5 text-ink-subtle transition-colors hover:bg-surface-muted hover:text-ink focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/25"
+            aria-label="Back to dashboard"
           >
             <ArrowLeft size={16} />
           </button>
-          <div className="flex items-center gap-2 min-w-0">
-            <Terminal className="text-emerald-400 animate-pulse shrink-0" size={18} />
-            <span className="text-xs md:text-sm font-bold text-slate-200 truncate tracking-wide">
-              SYSTEM // USER_PROFILE_CONFIG
-            </span>
+          <div className="flex min-w-0 items-center gap-2">
+            <Terminal className="shrink-0 text-brand-600" size={18} />
+            <span className="truncate text-sm font-semibold tracking-tight text-ink">Account settings</span>
           </div>
         </div>
       </header>
 
-      <main className="flex-1 flex items-center justify-center p-4">
-        <section className="bg-slate-900 border border-slate-800 w-full max-w-md rounded p-5 md:p-6 shadow-2xl space-y-4 animate-in fade-in zoom-in-95 duration-150">
-          <div className="flex items-center gap-2 border-b border-slate-800 pb-3">
-            <User className="text-emerald-400 shrink-0" size={16} />
-            <h2 className="text-[11px] md:text-xs font-bold uppercase tracking-widest text-slate-300">
-              {isEditing ? 'MODIFY SYSTEM IDENTITY' : 'SYSTEM IDENTITY'}
-            </h2>
+      <main className="flex flex-1 items-center justify-center p-4">
+        <section className="w-full max-w-md space-y-5 rounded-xl border border-line bg-surface p-5 md:p-6 shadow-card animate-ui-enter">
+          <div className="flex items-center gap-2.5 border-b border-line pb-3">
+            <User className="shrink-0 text-brand-600" size={18} />
+            <h2 className="text-sm font-semibold text-ink">{isEditing ? 'Edit profile' : 'Your profile'}</h2>
           </div>
 
           {/* View mode – read-only */}
           {!isEditing && (
             <div className="space-y-4">
               <div>
-                <span className="block text-[10px] md:text-[11px] uppercase tracking-wider text-slate-500 mb-1">
-                  System Username
-                </span>
-                <p className="text-sm md:text-base text-slate-200 font-semibold">{user?.username}</p>
+                <span className="mb-1 block text-xs font-medium text-ink-subtle">Username</span>
+                <p className="text-sm font-medium text-ink">{user?.username}</p>
               </div>
               <div>
-                <span className="block text-[10px] md:text-[11px] uppercase tracking-wider text-slate-500 mb-1">
-                  Registered Email
-                </span>
-                <p className="text-sm md:text-base text-slate-200 font-semibold">{user?.email}</p>
+                <span className="mb-1 block text-xs font-medium text-ink-subtle">Email</span>
+                <p className="text-sm font-medium text-ink">{user?.email}</p>
               </div>
               <div>
-                <span className="block text-[10px] md:text-[11px] uppercase tracking-wider text-slate-500 mb-1">
-                  Password
-                </span>
-                <p className="text-sm md:text-base text-slate-400">••••••••••</p>
+                <span className="mb-1 block text-xs font-medium text-ink-subtle">Password</span>
+                <p className="text-sm text-ink-muted">••••••••</p>
               </div>
 
               <div className="pt-2">
-                <Button
-                  onClick={handleEdit}
-                  className="w-full text-xs py-2.5 font-bold uppercase tracking-wider flex items-center justify-center gap-2"
-                >
-                  <Edit3 size={14} />
-                  Edit Profile
+                <Button onClick={handleEdit}>
+                  <Edit3 size={16} />
+                  Edit profile
                 </Button>
               </div>
             </div>
@@ -151,7 +139,7 @@ export const ProfilePage: React.FC = () => {
           {isEditing && (
             <form onSubmit={handleUpdateSubmit} className="space-y-3">
               <Input
-                label="System Username"
+                label="Username"
                 placeholder="e.g., sharif_matrix"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
@@ -159,7 +147,7 @@ export const ProfilePage: React.FC = () => {
               />
 
               <Input
-                label="Registered Email Address"
+                label="Email address"
                 type="email"
                 placeholder="sharif@example.com"
                 value={email}
@@ -167,19 +155,19 @@ export const ProfilePage: React.FC = () => {
                 disabled={isLoading}
               />
 
-              <div className="pt-2 border-t border-slate-800/40 space-y-3">
+              <div className="space-y-3 border-t border-line pt-3">
                 <Input
-                  label="New Password (Leave blank to keep unchanged)"
+                  label="New password"
                   type="password"
-                  placeholder="••••••••••••"
+                  placeholder="Leave blank to keep current"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   disabled={isLoading}
                 />
                 <Input
-                  label="Confirm New Password"
+                  label="Confirm new password"
                   type="password"
-                  placeholder="••••••••••••"
+                  placeholder="••••••••"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   disabled={isLoading || !password} // disabled until password entered
@@ -187,36 +175,25 @@ export const ProfilePage: React.FC = () => {
               </div>
 
               {(error || validationError) && (
-                <div className="bg-red-950/30 border border-red-500/20 rounded p-2.5 text-[11px] text-red-400 leading-relaxed">
-                  <ShieldAlert size={12} className="inline mr-1.5 -mt-0.5 text-red-500" />
-                  <span>[FAILURE]: {validationError || error}</span>
+                <div className="flex items-start gap-2.5 rounded-lg border border-danger-line bg-danger-soft p-3 text-sm leading-relaxed text-danger">
+                  <ShieldAlert size={16} className="mt-0.5 shrink-0" />
+                  <span>{validationError || error}</span>
                 </div>
               )}
 
               {successMessage && (
-                <div className="bg-emerald-950/30 border border-emerald-500/20 rounded p-2.5 text-[11px] text-emerald-400 leading-relaxed">
-                  <Terminal size={12} className="inline mr-1.5 -mt-0.5 text-emerald-500 animate-pulse" />
+                <div className="flex items-start gap-2.5 rounded-lg border border-success-line bg-success-soft p-3 text-sm leading-relaxed text-success">
+                  <Terminal size={16} className="mt-0.5 shrink-0" />
                   <span>{successMessage}</span>
                 </div>
               )}
 
               <div className="flex gap-3 pt-3">
-                <Button
-                  type="button"
-                  onClick={handleCancel}
-                  disabled={isLoading}
-                  variant="ghost"
-                  className="flex-1 text-xs py-2.5 font-bold uppercase tracking-wider bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-200"
-                >
+                <Button type="button" onClick={handleCancel} disabled={isLoading} variant="ghost" className="flex-1">
                   Cancel
                 </Button>
-                <Button
-                  type="submit"
-                  isLoading={isLoading}
-                  variant="primary"
-                  className="flex-1 text-xs py-2.5 font-bold uppercase tracking-wider"
-                >
-                  Commit Changes
+                <Button type="submit" isLoading={isLoading} variant="primary" className="flex-1">
+                  Save changes
                 </Button>
               </div>
             </form>

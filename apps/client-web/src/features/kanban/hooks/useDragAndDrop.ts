@@ -1,10 +1,10 @@
-import { useState, useRef, useCallback } from 'react';
+import { useState, useRef, useCallback, useEffect } from 'react';
 import { useBoardStore } from '../../../store/boardStore';
 import { Card } from '@termiboard/core';
 import { DragStartEvent, DragOverEvent, DragEndEvent } from '@dnd-kit/react';
 import { move } from '@dnd-kit/helpers';
 
-export const useDragAndDrop = (boardId: string) => {
+export const useDragAndDrop = () => {
   const { cards, persistCardPosition } = useBoardStore();
 
   const [activeCard, setActiveCard] = useState<Card | null>(null);
@@ -19,7 +19,9 @@ export const useDragAndDrop = (boardId: string) => {
   const isLocallyDragging = useRef(false);
 
   // Keep the ref in sync with the latest local state so it is safe to read inside async handlers
-  localCardsRef.current = localCards;
+  useEffect(() => {
+    localCardsRef.current = localCards;
+  }, [localCards]);
 
   // Helper: find which column a card currently resides in
   const findCardColumnId = (cardGroups: Record<string, Card[]>, cardId: string) =>
