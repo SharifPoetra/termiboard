@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import type { Board } from '@termiboard/core';
 import { useBoardStore } from '../../../store/boardStore';
 import { useAuthStore } from '../../../store/authStore';
 import { useNotificationStore } from '../../../store/notificationStore';
@@ -25,7 +26,7 @@ export const DashboardPage: React.FC = () => {
   const [newBoardName, setNewBoardName] = useState('');
   const [newBoardDesc, setNewBoardDesc] = useState('');
   const [formError, setFormError] = useState('');
-  const [isEvacuated, setIsEvacuated] = useState(false);
+  const [isEvacuated, setIsEvacuated] = useState(() => sessionStorage.getItem('TERMINAL_EVAC_SIGNAL') === 'true');
 
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [editingBoard, setEditingBoard] = useState<{ id: string; name: string; description: string } | null>(null);
@@ -51,11 +52,8 @@ export const DashboardPage: React.FC = () => {
   useEffect(() => {
     fetchBoards();
     fetchPendingInvitations();
-    if (sessionStorage.getItem('TERMINAL_EVAC_SIGNAL') === 'true') {
-      setIsEvacuated(true);
-      sessionStorage.removeItem('TERMINAL_EVAC_SIGNAL');
-    }
-  }, []);
+    sessionStorage.removeItem('TERMINAL_EVAC_SIGNAL');
+  }, [fetchBoards, fetchPendingInvitations]);
 
   // Close notification dropdown on outside click
   useEffect(() => {
@@ -87,7 +85,7 @@ export const DashboardPage: React.FC = () => {
       await createBoard({ name: newBoardName, description: newBoardDesc });
       setNewBoardName('');
       setNewBoardDesc('');
-    } catch (err) {
+    } catch {
       // Error handled globally by the store
     }
   };
@@ -101,7 +99,7 @@ export const DashboardPage: React.FC = () => {
     setDeleteModalOpen(true);
   };
 
-  const handleOpenEdit = (e: React.MouseEvent, board: any) => {
+  const handleOpenEdit = (e: React.MouseEvent, board: Board) => {
     e.stopPropagation(); // Prevent navigation to board on edit click
     setEditingBoard({ id: board.id, name: board.name, description: board.description || '' });
     setEditModalOpen(true);
@@ -342,17 +340,20 @@ export const DashboardPage: React.FC = () => {
         </section>
       </main>
 
-      <EditBoardModal
-        isOpen={editModalOpen}
-        onClose={() => {
-          setEditModalOpen(false);
-          setEditingBoard(null);
-        }}
-        initialData={editingBoard}
-        onConfirm={async (name, description) => {
-          if (editingBoard) await updateBoard(editingBoard.id, { name, description });
-        }}
-      />
+      {editModalOpen && editingBoard && (
+        <EditBoardModal
+          key={editingBoard.id}
+          isOpen
+          initialData={editingBoard}
+          onClose={() => {
+            setEditModalOpen(false);
+            setEditingBoard(null);
+          }}
+          onConfirm={async (name, description) => {
+            if (editingBoard) await updateBoard(editingBoard.id, { name, description });
+          }}
+        />
+      )}
 
       <ConfirmModal
         isOpen={deleteModalOpen}

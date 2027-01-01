@@ -19,9 +19,17 @@ import { LayoutGrid, Plus } from 'lucide-react';
 
 export const BoardDetailPage: React.FC = () => {
   const { boardId } = useParams<{ boardId: string }>();
-  const navigate = useNavigate();
   if (!boardId) return null;
 
+  return <BoardDetailContent boardId={boardId} />;
+};
+
+interface BoardDetailContentProps {
+  boardId: string;
+}
+
+const BoardDetailContent: React.FC<BoardDetailContentProps> = ({ boardId }) => {
+  const navigate = useNavigate();
   const {
     columns,
     cards,
@@ -47,7 +55,7 @@ export const BoardDetailPage: React.FC = () => {
     handleDragStart,
     handleDragOver,
     handleDragEnd,
-  } = useDragAndDrop(boardId);
+  } = useDragAndDrop();
 
   // WebSocket hook
   useBoardSocket(boardId, user?.id);
@@ -88,7 +96,7 @@ export const BoardDetailPage: React.FC = () => {
   useEffect(() => {
     if (isLocallyDragging.current) return;
     setLocalCards(cards);
-  }, [cards, setLocalCards]);
+  }, [cards, setLocalCards, isLocallyDragging]);
 
   // --- Board Actions ---
   const handleExecuteUpdateBoard = async (name: string, description: string) => {
@@ -243,12 +251,15 @@ export const BoardDetailPage: React.FC = () => {
         onConfirm={handleExecuteDeleteBoard}
         onCancel={() => setIsConfirmOpen(false)}
       />
-      <EditBoardModal
-        isOpen={editModalOpen}
-        onClose={() => setEditModalOpen(false)}
-        initialData={currentBoard ? { name: currentBoard.name, description: currentBoard.description || '' } : null}
-        onConfirm={handleExecuteUpdateBoard}
-      />
+      {editModalOpen && (
+        <EditBoardModal
+          key={currentBoard?.id ?? boardId}
+          isOpen
+          onClose={() => setEditModalOpen(false)}
+          initialData={currentBoard ? { name: currentBoard.name, description: currentBoard.description || '' } : null}
+          onConfirm={handleExecuteUpdateBoard}
+        />
+      )}
       <InviteUserModal isOpen={inviteModalOpen} onClose={() => setInviteModalOpen(false)} boardId={boardId} />
       <ConfirmModal
         isOpen={isLeaveModalOpen}

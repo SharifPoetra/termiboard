@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Cpu } from 'lucide-react';
 import { Modal } from './Modal';
 import { modalButton, modalField } from './modalStyles';
+import { getApiErrorMessage } from '../../lib/apiError';
 
 interface EditBoardModalProps {
   isOpen: boolean;
@@ -11,18 +12,10 @@ interface EditBoardModalProps {
 }
 
 export const EditBoardModal: React.FC<EditBoardModalProps> = ({ isOpen, onClose, onConfirm, initialData }) => {
-  const [name, setName] = useState('');
-  const [description, setDescription] = useState('');
+  const [name, setName] = useState(initialData?.name ?? '');
+  const [description, setDescription] = useState(initialData?.description ?? '');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
-
-  useEffect(() => {
-    if (isOpen && initialData) {
-      setName(initialData.name);
-      setDescription(initialData.description || '');
-      setError('');
-    }
-  }, [isOpen, initialData]);
 
   if (!isOpen) return null;
 
@@ -38,8 +31,8 @@ export const EditBoardModal: React.FC<EditBoardModalProps> = ({ isOpen, onClose,
     try {
       await onConfirm(name.trim(), description.trim());
       onClose();
-    } catch (err: any) {
-      setError(err.response?.data?.message || 'Failed to update board settings.');
+    } catch (err) {
+      setError(getApiErrorMessage(err, 'Failed to update board settings.'));
     } finally {
       setIsLoading(false);
     }

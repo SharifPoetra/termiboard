@@ -1,35 +1,21 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { SquarePen } from 'lucide-react';
 import { Modal } from './Modal';
 import { modalButton, modalField } from './modalStyles';
+import { getApiErrorMessage } from '../../lib/apiError';
 
 interface EditCardModalProps {
-  isOpen: boolean;
   initialTitle: string;
   initialContent: string;
   onSave: (title: string, content: string) => Promise<void>;
   onCancel: () => void;
 }
 
-export const EditCardModal: React.FC<EditCardModalProps> = ({
-  isOpen,
-  initialTitle,
-  initialContent,
-  onSave,
-  onCancel,
-}) => {
+export const EditCardModal: React.FC<EditCardModalProps> = ({ initialTitle, initialContent, onSave, onCancel }) => {
   const [title, setTitle] = useState(initialTitle);
   const [content, setContent] = useState(initialContent);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
-
-  useEffect(() => {
-    if (isOpen) {
-      setTitle(initialTitle);
-      setContent(initialContent);
-      setError('');
-    }
-  }, [isOpen, initialTitle, initialContent]);
 
   const handleSubmit = async (e: React.SyntheticEvent) => {
     e.preventDefault();
@@ -42,8 +28,8 @@ export const EditCardModal: React.FC<EditCardModalProps> = ({
     setError('');
     try {
       await onSave(title.trim(), content.trim());
-    } catch (err: any) {
-      setError(err.response?.data?.message || 'Failed to update task card data.');
+    } catch (err) {
+      setError(getApiErrorMessage(err, 'Failed to update task card data.'));
     } finally {
       setIsLoading(false);
     }
@@ -51,7 +37,7 @@ export const EditCardModal: React.FC<EditCardModalProps> = ({
 
   return (
     <Modal
-      isOpen={isOpen}
+      isOpen
       onClose={isLoading ? () => undefined : onCancel}
       title="Edit card"
       icon={<SquarePen size={18} className="text-brand-600 shrink-0" />}

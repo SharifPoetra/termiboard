@@ -60,7 +60,7 @@ export const RegisterPage: React.FC = () => {
       const registeredEmail = await register(formData);
       // Pass email via location state so VerifyOtpPage can access it
       navigate('/verify-otp', { state: { email: registeredEmail } });
-    } catch (err) {
+    } catch {
       // Error handled globally by the store
     }
   };

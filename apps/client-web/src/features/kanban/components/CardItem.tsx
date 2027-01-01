@@ -119,13 +119,14 @@ export const CardItem: React.FC<CardItemProps> = React.memo(({ card, isOverlay =
 
       {!isOverlay && (
         <>
-          <EditCardModal
-            isOpen={isEditOpen}
-            initialTitle={card.title}
-            initialContent={card.content || ''}
-            onSave={handleSaveCardData}
-            onCancel={() => setIsEditOpen(false)}
-          />
+          {isEditOpen && (
+            <EditCardModal
+              initialTitle={card.title}
+              initialContent={card.content || ''}
+              onSave={handleSaveCardData}
+              onCancel={() => setIsEditOpen(false)}
+            />
+          )}
           <ConfirmModal
             isOpen={isConfirmOpen}
             title="Delete Card"

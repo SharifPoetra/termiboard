@@ -80,7 +80,7 @@ export const ProfilePage: React.FC = () => {
       setConfirmPassword('');
       setSuccessMessage('> Profile parameters reconfigured and committed to database successfully.');
       setIsEditing(false); // Back to view mode on success
-    } catch (err) {
+    } catch {
       // Error handled globally by the auth store
     }
   };
