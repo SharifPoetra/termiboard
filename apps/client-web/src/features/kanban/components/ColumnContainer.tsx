@@ -16,6 +16,16 @@ interface ColumnContainerProps {
 export const ColumnContainer: React.FC<ColumnContainerProps> = ({ column, localCards, persistingCardId }) => {
   if (!column) return null;
 
+  return <ColumnContent column={column} localCards={localCards} persistingCardId={persistingCardId} />;
+};
+
+interface ColumnContentProps {
+  column: Column;
+  localCards?: Card[];
+  persistingCardId?: string | null;
+}
+
+const ColumnContent: React.FC<ColumnContentProps> = ({ column, localCards, persistingCardId }) => {
   const { cards, fetchCards, createCard, updateColumn, deleteColumn } = useBoardStore();
 
   const [isAdding, setIsAdding] = useState(false);
@@ -32,11 +42,6 @@ export const ColumnContainer: React.FC<ColumnContainerProps> = ({ column, localC
     data: { type: 'Column', columnId: column.id },
     collisionDetector: pointerIntersection,
   });
-
-  // Keep input synced with external updates
-  useEffect(() => {
-    setColumnName(column.name);
-  }, [column.name]);
 
   // Load cards on mount if not cached
   useEffect(() => {
@@ -113,7 +118,11 @@ export const ColumnContainer: React.FC<ColumnContainerProps> = ({ column, localC
             />
           ) : (
             <h3
-              onClick={() => setIsEditingTitle(true)}
+              onClick={() => {
+                // Seed the input from the latest column name when entering edit mode
+                setColumnName(column.name);
+                setIsEditingTitle(true);
+              }}
               className="flex min-w-0 cursor-pointer items-center gap-1 truncate text-sm font-semibold text-ink transition-colors hover:text-brand-600"
               title="Click to rename column"
             >

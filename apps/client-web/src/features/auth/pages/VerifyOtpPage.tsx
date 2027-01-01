@@ -4,20 +4,33 @@ import { useAuthStore } from '../../../store/authStore';
 import { Button } from '../../../components/ui/Button';
 import { KeyRound, ShieldAlert, RefreshCw, ArrowLeft } from 'lucide-react';
 
+interface VerifyOtpLocationState {
+  email?: string;
+}
+
 export const VerifyOtpPage: React.FC = () => {
   const location = useLocation();
+
+  // Email passed from registration via location state
+  const email = (location.state as VerifyOtpLocationState | null)?.email;
+  if (!email) {
+    // Fallback: no email in state, redirect to register
+    return <Navigate to="/register" replace />;
+  }
+
+  return <VerifyOtpForm email={email} />;
+};
+
+interface VerifyOtpFormProps {
+  email: string;
+}
+
+const VerifyOtpForm: React.FC<VerifyOtpFormProps> = ({ email }) => {
   const navigate = useNavigate();
   const { verifyOtp, resendOtp, isLoading, error, clearError } = useAuthStore();
 
   // Clear stale store error when leaving the page
   useEffect(() => () => clearError(), [clearError]);
-
-  // Email passed from registration via location state
-  const email = (location.state as any)?.email;
-  if (!email) {
-    // Fallback: no email in state, redirect to register
-    return <Navigate to="/register" replace />;
-  }
 
   const [otp, setOtp] = useState('');
   const [validationError, setValidationError] = useState<string | null>(null);
@@ -47,7 +60,7 @@ export const VerifyOtpPage: React.FC = () => {
     try {
       await verifyOtp(email, otp.trim());
       navigate('/welcome'); // Verification success → go to welcome page
-    } catch (err) {
+    } catch {
       // Error handled globally by the auth store
     }
   };
@@ -62,7 +75,7 @@ export const VerifyOtpPage: React.FC = () => {
       setResendSuccess(true);
       setCooldown(60); // Restart cooldown
       setOtp(''); // Clear input for new code
-    } catch (err) {
+    } catch {
       // Error handled by store
     }
   };
