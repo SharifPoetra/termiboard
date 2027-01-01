@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useBoardStore } from '../../store/boardStore';
 import { useAuthStore } from '../../store/authStore';
 import { ConfirmModal } from './ConfirmModal';
@@ -19,17 +19,28 @@ export const BoardMembersModal: React.FC<BoardMembersModalProps> = ({ isOpen, on
   const [kickingId, setKickingId] = useState<string | null>(null);
 
   // Track member selected for kick confirmation
-  const [kickTarget, setKickTarget] = useState<any | null>(null);
+  const [kickTarget, setKickTarget] = useState<BoardMemberList | null>(null);
 
   // Fetch members every time the modal opens to keep data fresh
-  React.useEffect(() => {
-    if (isOpen) {
+  useEffect(() => {
+    if (!isOpen) return;
+
+    let active = true;
+    void (async () => {
+      // Defer past the effect body so the loading flag is not set synchronously
+      await Promise.resolve();
+      if (!active) return;
       setIsLoading(true);
-      useBoardStore
-        .getState()
-        .fetchBoardMembers(boardId)
-        .finally(() => setIsLoading(false));
-    }
+      try {
+        await useBoardStore.getState().fetchBoardMembers(boardId);
+      } finally {
+        if (active) setIsLoading(false);
+      }
+    })();
+
+    return () => {
+      active = false;
+    };
   }, [isOpen, boardId]);
 
   // Execute kick after user confirms
