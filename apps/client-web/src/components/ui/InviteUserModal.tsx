@@ -3,6 +3,7 @@ import axiosInstance from '../../lib/axios';
 import { UserPlus, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { Modal } from './Modal';
 import { modalButton, modalField } from './modalStyles';
+import { getApiErrorMessage } from '../../lib/apiError';
 
 interface InviteUserModalProps {
   isOpen: boolean;
@@ -33,8 +34,8 @@ export const InviteUserModal: React.FC<InviteUserModalProps> = ({ isOpen, onClos
 
       setSuccessMessage(`Invitation sent for: ${email}`);
       setEmail('');
-    } catch (err: any) {
-      setError(err.response?.data?.message || 'Failed to send invitation');
+    } catch (err) {
+      setError(getApiErrorMessage(err, 'Failed to send invitation'));
     } finally {
       setIsLoading(false);
     }

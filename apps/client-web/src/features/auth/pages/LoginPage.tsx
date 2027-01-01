@@ -42,7 +42,7 @@ export const LoginPage: React.FC = () => {
     try {
       await login(formData);
       navigate('/welcome'); // Redirect after login success
-    } catch (err) {
+    } catch {
       // Error handled by store
     }
   };
