@@ -61,18 +61,18 @@ export const CardItem: React.FC<CardItemProps> = React.memo(({ card, isOverlay =
     <div
       ref={ref}
       style={style}
-      className={`relative min-w-0 break-words rounded-lg border bg-surface p-3 shadow-card transition-all group select-none ${
+      className={`relative min-w-0 wrap-break-word rounded-lg border bg-surface p-3 shadow-card transition-all group select-none ${
         isOverlay
           ? 'cursor-grabbing scale-[1.02] border-brand-500 shadow-pop ring-2 ring-brand-500/20'
           : 'cursor-grab border-line hover:border-line-strong hover:shadow-card-hover active:cursor-grabbing'
       }`}
     >
-      <h4 className="mb-1 break-words whitespace-normal pr-14 text-sm font-medium leading-relaxed text-ink transition-colors group-hover:text-brand-600">
+      <h4 className="mb-1 wrap-break-word whitespace-normal pr-14 text-sm font-medium leading-relaxed text-ink transition-colors group-hover:text-brand-600">
         {card.title}
       </h4>
 
       {card.content && (
-        <p className="mb-3 break-words whitespace-pre-wrap text-xs leading-relaxed text-ink-muted">{card.content}</p>
+        <p className="mb-3 wrap-break-word whitespace-pre-wrap text-xs leading-relaxed text-ink-muted">{card.content}</p>
       )}
 
       <div className="flex items-center justify-between border-t border-line pt-2 text-xs text-ink-subtle">
