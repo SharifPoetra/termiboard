@@ -251,12 +251,12 @@ const BoardDetailContent: React.FC<BoardDetailContentProps> = ({ boardId }) => {
         onConfirm={handleExecuteDeleteBoard}
         onCancel={() => setIsConfirmOpen(false)}
       />
-      {editModalOpen && currentBoard && (
+      {editModalOpen && (
         <EditBoardModal
-          key={currentBoard.id}
+          key={currentBoard?.id ?? boardId}
           isOpen
           onClose={() => setEditModalOpen(false)}
-          initialData={{ name: currentBoard.name, description: currentBoard.description || '' }}
+          initialData={currentBoard ? { name: currentBoard.name, description: currentBoard.description || '' } : null}
           onConfirm={handleExecuteUpdateBoard}
         />
       )}
